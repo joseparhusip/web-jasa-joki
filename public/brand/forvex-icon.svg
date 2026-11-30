@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="100 100 800 800" role="img" aria-label="Forvex logo">
+  <rect x="100" y="100" width="800" height="800" rx="176" fill="#141518"/>
+  <g stroke-width="52" stroke-linejoin="round">
+    <path d="M343.0 336.8L506.2 500.0L343.0 663.2L294.8 615.0L409.8 500.0L294.8 385.0Z" fill="#ff5a1f" stroke="#ff5a1f"/>
+    <path d="M438.8 281.0L487.0 232.8L680.2 426.0L583.8 426.0Z" fill="#f7f7f4" stroke="#f7f7f4"/>
+    <path d="M583.8 574.0L680.2 574.0L487.0 767.2L438.8 719.0Z" fill="#f7f7f4" stroke="#f7f7f4"/>
+  </g>
+</svg>
