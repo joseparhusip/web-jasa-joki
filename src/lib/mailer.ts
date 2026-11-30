@@ -36,6 +36,11 @@ function createTransporter(config: NonNullable<ReturnType<typeof smtpConfig>>) {
   });
 }
 
+/* "forvex.joseparhusip.com" for display; the full URL is used for links. */
+const siteHost = () => siteConfig.url.replace(/^https?:\/\//, "");
+const siteLink = (path = "", label = siteHost()) =>
+  `<a href="${escapeHtml(siteConfig.url + path)}" style="color:#141518;font-weight:600">${escapeHtml(label)}</a>`;
+
 const escapeHtml = (value: string) =>
   value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 
@@ -74,7 +79,7 @@ function inquiryHtml(values: InquiryValues) {
 <p style="margin:16px 0 8px;color:#5b5d63">Project description</p>
 <div style="background:#f4f4f1;border-radius:6px;padding:16px;line-height:1.6">${description}</div>
 </td></tr>
-<tr><td style="padding:16px 28px;border-top:1px solid #e4e4df;font-size:12px;color:#5b5d63">Sent from the inquiry form on ${escapeHtml(siteConfig.url)}</td></tr>
+<tr><td style="padding:16px 28px;border-top:1px solid #e4e4df;font-size:12px;color:#5b5d63">Sent from the inquiry form on ${siteLink("/contact")}</td></tr>
 </table></td></tr></table></body></html>`;
 }
 
@@ -96,7 +101,7 @@ export async function sendInquiryEmail(values: InquiryValues) {
     from: { name: `${name} via ${siteConfig.name}`, address: config.user },
     to: config.inbox,
     replyTo: { name, address: headerSafe(values.email) },
-    subject: headerSafe(`New inquiry: ${category} from ${name}`),
+    subject: headerSafe(`New inquiry via ${siteHost()}: ${category} from ${name}`),
     text: composeInquiryText(values, siteConfig.name),
     html: inquiryHtml(values),
   });
@@ -138,8 +143,11 @@ export async function sendConfirmationEmail(values: InquiryValues) {
     "",
     `If you want to add anything, reply to this email. It goes straight to ${config.inbox}.`,
     "",
+    `While you wait, see our recent work: ${siteConfig.url}/projects`,
+    "",
     siteConfig.name,
     siteConfig.tagline,
+    siteConfig.url,
   ].join("\n");
 
   const rows = summary
@@ -174,14 +182,18 @@ export async function sendConfirmationEmail(values: InquiryValues) {
 <tr><td style="padding:8px 28px 28px;font-size:14px;line-height:1.6;color:#141518">
 Want to add details, files or a reference site? Just reply to this email. It goes straight to <a href="mailto:${escapeHtml(config.inbox)}" style="color:#141518">${escapeHtml(config.inbox)}</a>.
 </td></tr>
-<tr><td style="padding:16px 28px;border-top:1px solid #e4e4df;font-size:12px;color:#5b5d63">${escapeHtml(siteConfig.name)} &middot; ${escapeHtml(siteConfig.tagline)}<br>You received this because this address was entered in the inquiry form on ${escapeHtml(siteConfig.url)}.</td></tr>
+<tr><td style="padding:0 28px 28px">
+<a href="${escapeHtml(siteConfig.url)}/projects" style="display:inline-block;background:#141518;color:#f7f7f4;text-decoration:none;font-size:14px;font-weight:600;padding:12px 20px;border-radius:8px">See our recent work</a>
+<span style="display:inline-block;padding:12px 0 12px 14px;font-size:13px;color:#5b5d63">on ${siteLink()}</span>
+</td></tr>
+<tr><td style="padding:16px 28px;border-top:1px solid #e4e4df;font-size:12px;color:#5b5d63"><strong style="color:#141518">${escapeHtml(siteConfig.name)}</strong> &middot; ${escapeHtml(siteConfig.tagline)} &middot; ${siteLink()}<br>You received this because this address was entered in the inquiry form on ${siteLink("/contact")}.</td></tr>
 </table></td></tr></table></body></html>`;
 
   await createTransporter(config).sendMail({
     from: { name: siteConfig.name, address: config.user },
     to: headerSafe(values.email),
     replyTo: config.inbox,
-    subject: `Thanks for contacting ${siteConfig.name}, we received your inquiry`,
+    subject: `Thanks for contacting ${siteConfig.name} (${siteHost()}), we received your inquiry`,
     text,
     html,
     headers: { "Auto-Submitted": "auto-replied" },
