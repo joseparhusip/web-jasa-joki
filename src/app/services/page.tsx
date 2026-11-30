@@ -52,9 +52,7 @@ export default function ServicesPage() {
         </div>
       </Container>
 
-      <div className="bg-surface">
-        <Pricing index="" />
-      </div>
+      <Pricing index="" />
 
       <CtaBanner
         title="Not sure which service you need?"
