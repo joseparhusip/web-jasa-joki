@@ -95,9 +95,9 @@
   --text-caption--line-height: 1.45;
 
   /* Section rhythm: three steps so sections can vary (RHYTHM dial 3). */
-  --spacing-section-sm: clamp(3rem, 2.2rem + 3vw, 4.5rem);
-  --spacing-section: clamp(4rem, 2.8rem + 5vw, 7rem);
-  --spacing-section-lg: clamp(5rem, 3.2rem + 7vw, 9rem);
+  --spacing-section-sm: clamp(2.5rem, 2rem + 2.5vw, 3.75rem);
+  --spacing-section: clamp(3.5rem, 2.4rem + 4vw, 5.75rem);
+  --spacing-section-lg: clamp(4rem, 2.8rem + 5vw, 7rem);
   --spacing-gutter: clamp(1.25rem, 0.8rem + 2vw, 2.5rem);
 
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
@@ -107,6 +107,8 @@
   html {
     scroll-padding-top: calc(var(--header-height) + 1rem);
     -webkit-text-size-adjust: 100%;
+    /* No rubber-band bounce on phones: it drags the sticky navbar off screen mid-scroll. */
+    overscroll-behavior-y: none;
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -191,6 +193,143 @@
   }
 }
 
+/* First-visit brand intro (components/layout/IntroLoader.tsx). */
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: var(--primary);
+  transition:
+    opacity 500ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 500ms;
+  /* Failsafe: if the script never runs, the intro still clears itself. */
+  animation: intro-failsafe 400ms ease 3s forwards;
+}
+
+.intro[data-state="leaving"] {
+  opacity: 0;
+  visibility: hidden;
+}
+
+html[data-intro="skip"] .intro {
+  display: none;
+}
+
+.intro__brand {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+}
+
+.intro__mark {
+  width: clamp(3.5rem, 9vw, 4.75rem);
+  height: auto;
+  overflow: visible;
+}
+
+.intro__mark path {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.intro__text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.intro__name {
+  font-family: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  font-size: clamp(2.25rem, 6vw, 3.25rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  color: var(--primary-foreground);
+}
+
+.intro__tagline {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.8125rem;
+  color: var(--primary-muted);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .intro__chevron {
+    animation: intro-chevron 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .intro__bar--top {
+    animation: intro-bar-top 650ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
+  }
+  .intro__bar--bottom {
+    animation: intro-bar-bottom 650ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
+  }
+  .intro__text {
+    animation: intro-text 550ms cubic-bezier(0.22, 1, 0.36, 1) 380ms both;
+  }
+  .intro[data-state="leaving"] .intro__brand {
+    transform: translateY(-8px);
+    transition: transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+@keyframes intro-chevron {
+  from {
+    opacity: 0;
+    transform: translateX(-45%);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes intro-bar-top {
+  from {
+    opacity: 0;
+    transform: translate(35%, -35%);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes intro-bar-bottom {
+  from {
+    opacity: 0;
+    transform: translate(35%, 35%);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes intro-text {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes intro-failsafe {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/* Hero cards wait for the intro, so their entrance is not spent behind it. */
+html[data-intro="playing"] [data-hero-card] {
+  animation-play-state: paused;
+}
+
 @keyframes skeleton-shimmer {
   from {
     background-position: 100% 0;
@@ -235,4 +374,10 @@
       transform: none;
     }
   }
+}
+
+/* English pricing carries dollars and Rupiah; show the one the currency switch picked. */
+[data-currency="usd"] [data-price="idr"],
+[data-currency="idr"] [data-price="usd"] {
+  display: none;
 }
