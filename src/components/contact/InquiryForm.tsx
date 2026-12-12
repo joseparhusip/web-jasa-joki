@@ -3,12 +3,12 @@
 import { AlertCircle, Check, CircleCheck, Copy, Mail, Send } from "lucide-react";
 import { useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { isEmailConfigured, siteConfig } from "@/config/site";
+import { fill, type Locale } from "@/i18n/config";
+import type { Dictionary } from "@/i18n/dictionaries";
 import {
-  budgetOptions,
-  categoryOptions,
   composeInquiryText,
-  deadlineOptions,
   fieldOrder,
+  getInquiryOptions,
   validateInquiry,
   type InquiryErrors,
   type InquiryValues,
@@ -18,13 +18,7 @@ import { Button, Checkbox, FormError, FormField, Input, Modal, Select, Textarea,
 
 type SendState = "idle" | "sending" | "sent" | "error";
 
-const errorMessages: Record<string, string> = {
-  rate_limited: "Too many messages from this connection in a short time. Please wait a few minutes and try again.",
-  not_configured: "Sending from the website is not set up yet.",
-  invalid_fields: "Some answers did not pass the check. Close this window and review the highlighted fields.",
-  send_failed: "The mail server did not accept the message just now.",
-  network: "Your connection dropped before the message was sent.",
-};
+type FormText = Dictionary["form"] & { closeDialog: string };
 
 const emptyValues = (category: string): InquiryValues => ({
   fullName: "",
@@ -43,14 +37,16 @@ const emptyValues = (category: string): InquiryValues => ({
   URL-dependent render and its whole page stays in the prerendered shell (instant navigation).
 */
 const noSubscribe = () => () => {};
-function useServiceFromUrl() {
+function useServiceFromUrl(options: { value: string }[]) {
   const search = useSyncExternalStore(noSubscribe, () => window.location.search, () => "");
   const service = new URLSearchParams(search).get("service") ?? "";
-  return categoryOptions.some((option) => option.value === service) ? service : "";
+  return options.some((option) => option.value === service) ? service : "";
 }
 
-export function InquiryForm() {
-  const presetCategory = useServiceFromUrl();
+export function InquiryForm({ locale, t }: { locale: Locale; t: FormText }) {
+  const { categoryOptions, budgetOptions, deadlineOptions } = getInquiryOptions(locale);
+  const errorMessages: Record<string, string> = t.errors;
+  const presetCategory = useServiceFromUrl(categoryOptions);
   const [draft, setValues] = useState<InquiryValues>(() => emptyValues(""));
   // The URL preset only fills the category until the user picks one.
   const values: InquiryValues = { ...draft, category: draft.category || presetCategory };
@@ -69,13 +65,13 @@ export function InquiryForm() {
     const next = { ...values, [key]: value };
     setValues(next);
     // After the first submit attempt, errors update live as the user fixes them.
-    if (submitted) setErrors(validateInquiry(next));
+    if (submitted) setErrors(validateInquiry(next, locale));
   };
 
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setSubmitted(true);
-    const result = validateInquiry(values);
+    const result = validateInquiry(values, locale);
     setErrors(result);
     const firstInvalid = fieldOrder.find((key) => result[key]);
     if (firstInvalid) {
@@ -95,7 +91,7 @@ export function InquiryForm() {
       const response = await fetch("/api/inquiry", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...values, website: honeypotRef.current?.value ?? "" }),
+        body: JSON.stringify({ ...values, lang: locale, website: honeypotRef.current?.value ?? "" }),
       });
       const data: { ok?: boolean; confirmationSent?: boolean; error?: string; errors?: InquiryErrors } = await response
         .json()
@@ -123,8 +119,8 @@ export function InquiryForm() {
     setSendState("idle");
   };
 
-  const message = composeInquiryText(values, siteConfig.name);
-  const subject = `Project inquiry from ${values.fullName.trim()}`;
+  const message = composeInquiryText(values, siteConfig.name, locale);
+  const subject = fill(t.subject, { name: values.fullName.trim() });
   const errorCount = Object.keys(errors).length;
   const mailtoUrl = isEmailConfigured ? buildMailtoUrl(siteConfig.contact.email, subject, message) : null;
 
@@ -156,17 +152,15 @@ export function InquiryForm() {
           <CircleCheck aria-hidden="true" className="size-6" />
         </span>
         <div className="flex flex-col gap-2">
-          <h3 className="text-h3 font-semibold">Inquiry sent</h3>
+          <h3 className="text-h3 font-semibold">{t.sentTitle}</h3>
           <p className="max-w-md text-body text-muted">
-            Thanks, {values.fullName.trim().split(" ")[0]}. Your brief is in our inbox, and we will reply to{" "}
+            {fill(t.sentBody, { name: values.fullName.trim().split(" ")[0] })}{" "}
             <strong className="font-semibold text-foreground">{values.email.trim()}</strong>.{" "}
-            {confirmationSent
-              ? "We have also sent a confirmation to that address. Check your spam folder if it is not in your inbox."
-              : "Check your spam folder if our reply does not arrive."}
+            {confirmationSent ? t.sentConfirmation : t.sentNoConfirmation}
           </p>
         </div>
         <Button variant="outline" onClick={reset}>
-          Send another inquiry
+          {t.sendAnother}
         </Button>
       </div>
     );
@@ -174,18 +168,14 @@ export function InquiryForm() {
 
   return (
     <>
-      <form ref={formRef} noValidate onSubmit={onSubmit} aria-describedby="inquiry-intro" className="flex flex-col gap-6">
-        <p id="inquiry-intro" className="text-small text-muted">
-          All fields are required unless marked optional. Your answers go straight to our inbox, and we reply by email.
-          Nothing is stored on this website.
-        </p>
+      <form ref={formRef} noValidate onSubmit={onSubmit} className="flex flex-col gap-6">
 
-        <div aria-live="polite">
+        {/* Stays mounted for screen readers; when empty it cancels the form gap so no blank space shows. */}
+        <div aria-live="polite" className="empty:-mb-6">
           {submitted && errorCount > 0 && (
             <div className="rounded-md border border-destructive bg-background p-4">
               <FormError id="inquiry-summary">
-                {errorCount === 1 ? "1 field needs attention" : `${errorCount} fields need attention`} before the message can
-                be sent.
+                {errorCount === 1 ? t.summaryOne : fill(t.summaryMany, { count: errorCount })}
               </FormError>
             </div>
           )}
@@ -198,19 +188,19 @@ export function InquiryForm() {
         </div>
 
         <div className="grid gap-6 sm:grid-cols-2">
-          <FormField id="inquiry-fullName" label="Full name" required error={errors.fullName}>
+          <FormField id="inquiry-fullName" label={t.fullName} required error={errors.fullName}>
             <Input
               {...field("fullName")}
               autoComplete="name"
-              placeholder="Your name"
+              placeholder={t.fullNamePlaceholder}
               required
               value={values.fullName}
               onChange={(e) => update("fullName", e.target.value)}
             />
           </FormField>
-          <FormField id="inquiry-email" label="Email address" required hint="We reply to this address." error={errors.email}>
+          <FormField id="inquiry-email" label={t.email} required error={errors.email}>
             <Input
-              {...field("email", true)}
+              {...field("email")}
               type="email"
               inputMode="email"
               autoComplete="email"
@@ -220,42 +210,42 @@ export function InquiryForm() {
               onChange={(e) => update("email", e.target.value)}
             />
           </FormField>
-          <FormField id="inquiry-phone" label="Phone number" hint="Only if you'd like a call." error={errors.phone}>
+          <FormField id="inquiry-phone" label={t.phone} error={errors.phone} optionalLabel={t.optional}>
             <Input
-              {...field("phone", true)}
+              {...field("phone")}
               type="tel"
               inputMode="tel"
               autoComplete="tel"
-              placeholder="0812 3456 7890"
+              placeholder={t.phonePlaceholder}
               value={values.phone}
               onChange={(e) => update("phone", e.target.value)}
             />
           </FormField>
-          <FormField id="inquiry-category" label="Project category" required error={errors.category}>
+          <FormField id="inquiry-category" label={t.category} required error={errors.category}>
             <Select
               {...field("category")}
               required
-              placeholder="Choose a category"
+              placeholder={t.categoryPlaceholder}
               options={categoryOptions}
               value={values.category}
               onChange={(e) => update("category", e.target.value)}
             />
           </FormField>
-          <FormField id="inquiry-budget" label="Estimated budget" required error={errors.budget}>
+          <FormField id="inquiry-budget" label={t.budget} required error={errors.budget}>
             <Select
               {...field("budget")}
               required
-              placeholder="Choose a range"
+              placeholder={t.budgetPlaceholder}
               options={budgetOptions}
               value={values.budget}
               onChange={(e) => update("budget", e.target.value)}
             />
           </FormField>
-          <FormField id="inquiry-deadline" label="Project deadline" required error={errors.deadline}>
+          <FormField id="inquiry-deadline" label={t.deadline} required error={errors.deadline}>
             <Select
               {...field("deadline")}
               required
-              placeholder="Choose a timeframe"
+              placeholder={t.deadlinePlaceholder}
               options={deadlineOptions}
               value={values.deadline}
               onChange={(e) => update("deadline", e.target.value)}
@@ -263,17 +253,16 @@ export function InquiryForm() {
           </FormField>
           <FormField
             id="inquiry-description"
-            label="Project description"
+            label={t.description}
             required
             className="sm:col-span-2"
-            hint="What should it do, who will use it, and is there anything already built?"
             error={errors.description}
           >
             <Textarea
-              {...field("description", true)}
+              {...field("description")}
               required
               rows={6}
-              placeholder="Drop your project details here..."
+              placeholder={t.descriptionPlaceholder}
               value={values.description}
               onChange={(e) => update("description", e.target.value)}
             />
@@ -283,8 +272,7 @@ export function InquiryForm() {
         <Checkbox
           id="inquiry-hasDesigns"
           name="hasDesigns"
-          label="I already have designs, a reference site or a document to share"
-          description="Optional. You can send them when we reply to your email."
+          label={t.hasDesigns}
           checked={values.hasDesigns}
           onChange={(e) => update("hasDesigns", e.target.checked)}
         />
@@ -297,7 +285,7 @@ export function InquiryForm() {
             className="sm:w-auto"
             leftIcon={<Mail aria-hidden="true" className="size-5" />}
           >
-            Review your message
+            {t.review}
           </Button>
         </div>
       </form>
@@ -307,19 +295,20 @@ export function InquiryForm() {
         onClose={() => {
           if (sendState !== "sending") setReviewOpen(false);
         }}
-        title="Review your message"
-        description="Check your answers. Sending delivers them straight to our inbox, and we reply to your email address."
+        title={t.modalTitle}
+        description={t.modalDescription}
+        closeLabel={t.closeDialog}
         footer={
           <>
             <Button variant="ghost" onClick={() => setReviewOpen(false)} disabled={sendState === "sending"}>
-              Edit answers
+              {t.edit}
             </Button>
             <Button
               onClick={send}
               loading={sendState === "sending"}
               leftIcon={<Send aria-hidden="true" className="size-5" />}
             >
-              {sendState === "sending" ? "Sending..." : sendState === "error" ? "Try again" : "Send inquiry"}
+              {sendState === "sending" ? t.sending : sendState === "error" ? t.tryAgain : t.send}
             </Button>
           </>
         }
@@ -331,7 +320,9 @@ export function InquiryForm() {
             <div className="flex flex-col gap-3 rounded-md border border-destructive p-4">
               <p className="flex items-start gap-2 text-small text-destructive">
                 <AlertCircle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-                <span>{sendError} Your message was not sent.</span>
+                <span>
+                  {sendError} {t.notSent}
+                </span>
               </p>
               {mailtoUrl && (
                 <div className="flex flex-col gap-2 sm:flex-row">
@@ -347,15 +338,15 @@ export function InquiryForm() {
                       )
                     }
                   >
-                    {copyState === "copied" ? "Copied" : "Copy message"}
+                    {copyState === "copied" ? t.copied : t.copy}
                   </Button>
                   <Button size="sm" variant="outline" href={mailtoUrl} leftIcon={<Mail aria-hidden="true" className="size-4" />}>
-                    Send from my email app
+                    {t.sendFromApp}
                   </Button>
                 </div>
               )}
               {copyState === "failed" && (
-                <p className="text-small text-muted">Copying was blocked by the browser. Select the text above and copy it.</p>
+                <p className="text-small text-muted">{t.copyBlocked}</p>
               )}
             </div>
           )}

@@ -1,5 +1,6 @@
 import { isMailerConfigured, sendConfirmationEmail, sendInquiryEmail } from "@/lib/mailer";
 import { validateInquiry, type InquiryValues } from "@/lib/inquiry";
+import { defaultLocale, hasLocale } from "@/i18n/config";
 
 /*
   Receives the inquiry form and emails it to the studio inbox.
@@ -58,7 +59,11 @@ export async function POST(request: Request) {
     hasDesigns: body.hasDesigns === true,
   };
 
-  const errors = validateInquiry(values);
+  // The page language decides the validation messages and the language of the auto-reply.
+  const requested = asString(body.lang);
+  const locale = hasLocale(requested) ? requested : defaultLocale;
+
+  const errors = validateInquiry(values, locale);
   if (Object.keys(errors).length > 0) return Response.json({ error: "invalid_fields", errors }, { status: 422 });
 
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
@@ -67,7 +72,7 @@ export async function POST(request: Request) {
   if (!isMailerConfigured()) return Response.json({ error: "not_configured" }, { status: 503 });
 
   try {
-    await sendInquiryEmail(values);
+    await sendInquiryEmail(values, locale);
   } catch (error) {
     console.error("[inquiry] sending failed:", error instanceof Error ? error.message : error);
     return Response.json({ error: "send_failed" }, { status: 502 });
@@ -77,7 +82,7 @@ export async function POST(request: Request) {
   let confirmationSent = false;
   if (mayConfirm(values.email)) {
     try {
-      await sendConfirmationEmail(values);
+      await sendConfirmationEmail(values, locale);
       confirmationSent = true;
     } catch (error) {
       console.error("[inquiry] confirmation failed:", error instanceof Error ? error.message : error);
