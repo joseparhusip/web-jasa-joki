@@ -4,6 +4,7 @@ import Image from "next/image";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { useId, useRef, useState, type KeyboardEvent } from "react";
 import type { Project } from "@/types";
+import type { Dictionary } from "@/i18n/dictionaries";
 import { cn } from "@/lib/utils";
 import { Badge, Button } from "@/components/ui";
 
@@ -15,7 +16,18 @@ const hostOf = (project: Project) =>
   Screens use object-contain at their own ratio, so nothing is cropped or zoomed.
   Tabs follow the WAI-ARIA pattern: roving tabindex, arrows, Home and End.
 */
-export function ProjectShowcase({ projects }: { projects: Project[] }) {
+type ShowcaseText = Dictionary["featured"] & { prototype: string };
+
+export function ProjectShowcase({
+  projects,
+  caseHrefs,
+  t,
+}: {
+  projects: Project[];
+  /** Case study URL per project, already localized. */
+  caseHrefs: string[];
+  t: ShowcaseText;
+}) {
   const [active, setActive] = useState(0);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
   const baseId = useId();
@@ -50,7 +62,7 @@ export function ProjectShowcase({ projects }: { projects: Project[] }) {
     <div className="grid gap-8 lg:grid-cols-[18rem_1fr] lg:gap-12">
       <div
         role="tablist"
-        aria-label="Projects"
+        aria-label={t.tablist}
         className="-mx-gutter flex gap-2 overflow-x-auto px-gutter pb-1 lg:mx-0 lg:flex-col lg:gap-1 lg:overflow-visible lg:px-0 lg:pb-0"
       >
         {projects.map((item, index) => {
@@ -71,7 +83,7 @@ export function ProjectShowcase({ projects }: { projects: Project[] }) {
               onKeyDown={(event) => onKeyDown(event, index)}
               className={cn(
                 "group flex shrink-0 items-center gap-3 rounded-md border text-left transition-colors",
-                "min-h-11 px-4 lg:min-h-16 lg:w-full lg:items-start lg:px-4 lg:py-3",
+                "min-h-11 px-4 lg:min-h-12 lg:w-full lg:px-4",
                 selected
                   ? "border-primary bg-primary text-primary-foreground"
                   : "border-border text-foreground hover:border-border-strong hover:bg-surface lg:border-transparent",
@@ -79,19 +91,14 @@ export function ProjectShowcase({ projects }: { projects: Project[] }) {
             >
               <span
                 className={cn(
-                  "hidden font-mono text-caption tabular-nums lg:block lg:pt-1",
+                  "hidden font-mono text-caption tabular-nums lg:block",
                   selected ? "text-accent" : "text-muted",
                 )}
               >
                 {String(index + 1).padStart(2, "0")}
               </span>
-              <span className="flex flex-col">
-                <span className="text-small font-semibold whitespace-nowrap lg:font-display lg:text-lead lg:whitespace-normal">
-                  {item.name}
-                </span>
-                <span className={cn("hidden text-caption lg:block", selected ? "text-primary-muted" : "text-muted")}>
-                  {item.kind}
-                </span>
+              <span className="min-w-0 truncate text-small font-semibold whitespace-nowrap lg:font-display lg:text-body">
+                {item.name}
               </span>
             </button>
           );
@@ -110,7 +117,7 @@ export function ProjectShowcase({ projects }: { projects: Project[] }) {
             <span className="truncate font-mono text-caption text-muted">{hostOf(project)}</span>
             {project.status && (
               <Badge variant="accent" className="ml-auto shrink-0">
-                {project.status}
+                {t.prototype}
               </Badge>
             )}
           </div>
@@ -127,22 +134,21 @@ export function ProjectShowcase({ projects }: { projects: Project[] }) {
           </div>
         </div>
 
-        <div className="grid gap-6 md:grid-cols-[1fr_auto] md:items-end">
-          {/* Min height fits the longest summary plus two rows of stack, so switching projects does not move the page. */}
-          <div className="flex flex-col gap-3 md:min-h-[12.5rem]">
-            <h3 className="text-h3 font-semibold">{project.name}</h3>
-            <p className="max-w-2xl text-body text-muted">{project.summary}</p>
-            <ul className="flex flex-wrap gap-1.5" aria-label="Technology stack">
-              {project.stack.map((tech) => (
+        <div className="grid gap-5 md:grid-cols-[1fr_auto] md:items-center md:gap-8">
+          {/* Two-line summary and one row of four tools keep this block the same height for every project. */}
+          <div className="flex min-w-0 flex-col gap-3">
+            <p className="line-clamp-2 min-h-[2lh] max-w-2xl text-body text-muted">{project.summary}</p>
+            <ul className="flex flex-wrap gap-1.5" aria-label={t.mainTech}>
+              {project.stack.slice(0, 4).map((tech) => (
                 <li key={tech}>
                   <Badge variant="code">{tech}</Badge>
                 </li>
               ))}
             </ul>
           </div>
-          <div className="flex flex-col gap-3 sm:flex-row md:flex-col lg:flex-row">
-            <Button href={`/projects/${project.slug}`} rightIcon={<ArrowRight aria-hidden="true" className="size-4" />}>
-              Case study
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <Button href={caseHrefs[active]} rightIcon={<ArrowRight aria-hidden="true" className="size-4" />}>
+              {t.caseStudy}
             </Button>
             {project.demoUrl && (
               <Button
@@ -152,7 +158,7 @@ export function ProjectShowcase({ projects }: { projects: Project[] }) {
                 variant="outline"
                 rightIcon={<ArrowUpRight aria-hidden="true" className="size-4" />}
               >
-                {project.demoLabel ?? "Live demo"}
+                {project.demoLabel ?? t.liveDemo}
               </Button>
             )}
           </div>
