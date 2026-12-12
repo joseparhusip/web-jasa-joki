@@ -1,37 +1,32 @@
-import { ChevronRight } from "lucide-react";
-import { processSteps } from "@/data/content";
+import { getProcessSteps } from "@/data/content";
+import { fill } from "@/i18n/config";
+import { getI18n } from "@/i18n/server";
 import { cn } from "@/lib/utils";
 import { Container, Reveal, SectionHeading } from "@/components/ui";
 
 /*
-  All six steps visible at once, left to right like the Forvex chevron: the
-  point of this section is that every step ends in something reviewable, so the
-  deliverables sit on one aligned row instead of hiding behind a click.
-  Each step spans four shared subgrid rows (rail, title, description,
-  deliverable) so every part lines up across columns.
+  A route, not a table: one rail links the six steps, and each step shows only
+  its name and what you receive. Descriptions stay on the page they belong to,
+  so the home page reads at a glance.
 */
-const STEP_ROWS = 4;
-
-export function ProcessTimeline() {
+export async function ProcessTimeline() {
+  const { locale, t } = await getI18n();
+  const processSteps = getProcessSteps(locale);
   const last = processSteps.length - 1;
 
   return (
     <section aria-labelledby="process-title" className="bg-surface py-section">
-      <Container className="flex flex-col gap-12">
-        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-          <SectionHeading
-            id="process-title"
-            index="05"
-            eyebrow="Process"
-            title="From first message to handover"
-            description="Six steps, and each one ends with something you can review before the next begins."
-          />
-          <p className="shrink-0 font-mono text-caption text-muted">
-            {processSteps.length} steps · {processSteps.length} deliverables
-          </p>
-        </div>
+      <Container className="flex flex-col gap-14">
+        <SectionHeading
+          id="process-title"
+          align="center"
+          index="03"
+          eyebrow={t.process.eyebrow}
+          title={t.process.title}
+          description={t.process.description}
+        />
 
-        <ol className="grid gap-px overflow-hidden rounded-lg border border-border bg-border md:grid-cols-3 xl:grid-cols-6">
+        <ol className="relative grid gap-8 md:grid-cols-3 md:gap-x-6 md:gap-y-12 xl:grid-cols-6 xl:gap-x-4">
           {processSteps.map((step, index) => {
             const isLast = index === last;
             return (
@@ -39,35 +34,34 @@ export function ProcessTimeline() {
                 as="li"
                 key={step.title}
                 delay={(index % 3) * 70}
-                className="grid grid-rows-subgrid gap-y-4 bg-background p-6 xl:p-5"
-                style={{ gridRow: `span ${STEP_ROWS}` }}
+                className="relative grid grid-cols-[2.75rem_1fr] gap-x-4 md:grid-cols-1 md:gap-y-5"
               >
-                <div className="flex items-center gap-3" aria-hidden="true">
+                {/* Rail: vertical on phones, horizontal from tablet up; it runs from each node to the next. */}
+                {!isLast && (
                   <span
-                    className={cn(
-                      "inline-flex h-7 min-w-9 items-center justify-center rounded-sm px-1.5 font-mono text-caption tabular-nums",
-                      isLast ? "bg-accent text-accent-foreground" : "bg-primary text-primary-foreground",
-                    )}
-                  >
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                  <span className="h-px flex-1 bg-border-strong/50" />
-                  {isLast ? (
-                    <span className="font-mono text-caption text-foreground">Live</span>
-                  ) : (
-                    <ChevronRight className="size-4 shrink-0 rotate-90 text-muted md:rotate-0" />
+                    aria-hidden="true"
+                    className="absolute top-11 bottom-[-2rem] left-[1.375rem] w-px bg-border-strong/60 md:top-[1.375rem] md:right-[-1.5rem] md:bottom-auto md:left-11 md:h-px md:w-auto xl:right-[-1rem]"
+                  />
+                )}
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "relative z-10 inline-flex size-11 items-center justify-center rounded-md font-mono text-small tabular-nums",
+                    isLast ? "bg-accent text-accent-foreground" : "bg-primary text-primary-foreground",
                   )}
-                </div>
+                >
+                  {String(index + 1).padStart(2, "0")}
+                </span>
 
-                <h3 className="font-display text-lead leading-snug font-semibold">
-                  <span className="sr-only">Step {index + 1}: </span>
-                  {step.title}
-                </h3>
-                <p className="text-small text-muted">{step.description}</p>
-
-                <div className="flex flex-col gap-1 self-start border-t border-border pt-4">
-                  <span className="font-mono text-caption text-muted">You receive</span>
-                  <span className="text-small font-medium text-foreground">{step.deliverable}</span>
+                <div className="flex flex-col gap-3 pb-2 md:pb-0">
+                  <h3 className="font-display text-lead leading-snug font-semibold">
+                    <span className="sr-only">{fill(t.process.step, { count: index + 1 })}</span>
+                    {step.title}
+                  </h3>
+                  <p className="flex flex-col gap-0.5">
+                    <span className="text-caption text-muted">{t.process.youReceive}</span>
+                    <span className="text-small font-medium text-foreground">{step.deliverable}</span>
+                  </p>
                 </div>
               </Reveal>
             );

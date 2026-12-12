@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Project } from "@/types";
-import { getProjectBySlug } from "@/data/projects";
 import { cn } from "@/lib/utils";
 
 /*
@@ -11,13 +10,14 @@ import { cn } from "@/lib/utils";
 
 const hostOf = (project: Project) => (project.demoUrl ? new URL(project.demoUrl).host : project.slug);
 
-type BrowserCardProps = { project: Project; className: string; delay: number; lcp?: boolean };
+type BrowserCardProps = { project: Project; href: string; className: string; delay: number; lcp?: boolean };
 
-function BrowserCard({ project, className, delay, lcp }: BrowserCardProps) {
+function BrowserCard({ project, href, className, delay, lcp }: BrowserCardProps) {
   return (
     <Link
-      href={`/projects/${project.slug}`}
+      href={href}
       aria-label={`${project.name}, ${project.kind}`}
+      data-hero-card
       style={{ animationDelay: `${delay}ms` }}
       className={cn(
         "group absolute block overflow-hidden rounded-md border border-border-strong/60 bg-background shadow-elevated",
@@ -45,21 +45,30 @@ function BrowserCard({ project, className, delay, lcp }: BrowserCardProps) {
   );
 }
 
-export function HeroShowcase() {
-  const back = getProjectBySlug("dashboard-kol");
-  const middle = getProjectBySlug("toko-kelontong-online");
-  const phone = getProjectBySlug("mobile-jec");
+export function HeroShowcase({ projects, href }: { projects: Project[]; href: (path: string) => string }) {
+  const find = (slug: string) => projects.find((project) => project.slug === slug);
+  const back = find("dashboard-kol");
+  const middle = find("toko-kelontong-online");
+  const phone = find("mobile-jec");
+  const caseHref = (project: Project) => href(`/projects/${project.slug}`);
   if (!back || !middle || !phone) return null;
 
   return (
     <figure className="relative">
       <div className="relative aspect-[10/8.6] w-full">
-        <BrowserCard project={back} delay={0} className="top-0 left-0 z-0 w-[74%]" />
-        <BrowserCard project={middle} delay={120} lcp className="top-[24%] left-[13%] z-10 w-[74%]" />
+        <BrowserCard project={back} href={caseHref(back)} delay={0} className="top-0 left-0 z-0 w-[74%]" />
+        <BrowserCard
+          project={middle}
+          href={caseHref(middle)}
+          delay={120}
+          lcp
+          className="top-[24%] left-[13%] z-10 w-[74%]"
+        />
 
         <Link
-          href={`/projects/${phone.slug}`}
+          href={caseHref(phone)}
           aria-label={`${phone.name}, ${phone.kind}`}
+          data-hero-card
           style={{ animationDelay: "240ms" }}
           className={cn(
             "absolute right-0 bottom-0 z-20 block w-[25%] overflow-hidden bg-primary shadow-elevated",
@@ -70,7 +79,7 @@ export function HeroShowcase() {
           {/* The source image holds four phones side by side; this window shows the sign-in screen. */}
           <Image
             src={phone.cover.src}
-            alt="Mobile JEC sign-in screen with email, password and face login"
+            alt={phone.cover.alt}
             width={phone.cover.width}
             height={phone.cover.height}
             loading="eager"
@@ -79,9 +88,6 @@ export function HeroShowcase() {
           />
         </Link>
       </div>
-      <figcaption className="mt-5 text-caption text-muted">
-        Real builds: {back.name}, {middle.name} and {phone.name}. Select one to open the case.
-      </figcaption>
     </figure>
   );
 }

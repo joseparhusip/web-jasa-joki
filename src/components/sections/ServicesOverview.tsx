@@ -1,78 +1,61 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
-import { services } from "@/data/services";
-import { Badge, Card, CardDescription, CardFooter, CardHeader, CardTitle, Container, Reveal, SectionHeading } from "@/components/ui";
+import { ArrowUpRight } from "lucide-react";
+import { getServices } from "@/data/services";
+import { getI18n } from "@/i18n/server";
+import { cn } from "@/lib/utils";
+import { Card, Container, Reveal, SectionHeading } from "@/components/ui";
 import { ServiceIcon } from "@/components/services/ServiceIcon";
 
 /*
-  Two weights on purpose: web and mobile builds are the core of the studio and
-  get full cards; the four supporting services read as a compact index.
+  Six cards with one pattern (icon, name, one line, arrow), so the section scans
+  evenly. Web and mobile, the core builds, take double width on large screens.
 */
-export function ServicesOverview() {
-  const core = services.filter((service) => service.tier === "core");
-  const supporting = services.filter((service) => service.tier === "supporting");
-
+export async function ServicesOverview() {
+  const { locale, t, href } = await getI18n();
+  const services = getServices(locale);
   return (
     <section aria-labelledby="services-title" className="bg-surface py-section">
       <Container className="flex flex-col gap-12">
         <SectionHeading
           id="services-title"
           index="01"
-          eyebrow="Services"
-          title="What we design and build"
-          description="Most projects combine two or three of these. We scope them together so design, code and data fit from the start."
+          eyebrow={t.servicesOverview.eyebrow}
+          title={t.servicesOverview.title}
+          description={t.servicesOverview.description}
         />
 
-        <div className="grid gap-6 md:grid-cols-2">
-          {core.map((service, index) => (
-            <Reveal key={service.id} delay={index * 80}>
-              <Card variant="interactive" padding="lg" className="h-full">
-                <CardHeader className="gap-5">
-                  <span className="inline-flex size-12 items-center justify-center rounded-md bg-primary text-primary-foreground">
-                    <ServiceIcon name={service.icon} />
-                  </span>
-                  <CardTitle size="lg">
-                    <Link href={`/services#${service.id}`} className="after:absolute after:inset-0 after:rounded-md">
-                      {service.shortTitle}
-                    </Link>
-                  </CardTitle>
-                  <CardDescription size="lg">{service.summary}</CardDescription>
-                </CardHeader>
-                <ul className="mt-6 flex flex-wrap gap-2" aria-label={`${service.shortTitle} includes`}>
-                  {service.offerings.map((offering) => (
-                    <li key={offering.title}>
-                      <Badge>{offering.title}</Badge>
-                    </li>
-                  ))}
-                </ul>
-                <CardFooter>
-                  <span className="inline-flex items-center gap-2 text-small font-medium text-primary">
-                    What&apos;s included
-                    <ArrowRight aria-hidden="true" className="size-4 transition-transform group-hover:translate-x-1" />
-                  </span>
-                </CardFooter>
-              </Card>
-            </Reveal>
-          ))}
-        </div>
-
-        <ul className="grid border-t border-border-strong/40 sm:grid-cols-2 lg:grid-cols-4">
-          {supporting.map((service, index) => (
-            <Reveal as="li" key={service.id} delay={index * 60} className="border-b border-border-strong/40 sm:border-r sm:[&:nth-child(2n)]:border-r-0 lg:border-b-0 lg:[&:nth-child(2n)]:border-r lg:last:border-r-0">
-              <Link
-                href={`/services#${service.id}`}
-                className="group flex h-full flex-col gap-3 px-1 py-7 transition-colors hover:bg-background sm:px-6"
-              >
-                <ServiceIcon name={service.icon} className="text-primary" />
-                <span className="font-display text-h3 font-semibold text-foreground">{service.shortTitle}</span>
-                <span className="text-small text-muted">{service.summary}</span>
-                <span className="mt-auto inline-flex items-center gap-2 pt-2 text-small font-medium text-primary underline-offset-4 group-hover:underline">
-                  Scope and deliverables
-                  <ArrowRight aria-hidden="true" className="size-4" />
-                </span>
-              </Link>
-            </Reveal>
-          ))}
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {services.map((service, index) => {
+            const core = service.tier === "core";
+            return (
+              <Reveal as="li" key={service.id} delay={(index % 4) * 60} className={cn(core && "lg:col-span-2")}>
+                <Card variant="interactive" padding="lg" className="h-full min-h-44 gap-5">
+                  <div className="flex items-start justify-between gap-4">
+                    <span
+                      className={cn(
+                        "inline-flex items-center justify-center rounded-md",
+                        core ? "size-12 bg-primary text-primary-foreground" : "size-11 bg-surface text-foreground",
+                      )}
+                    >
+                      <ServiceIcon name={service.icon} className={core ? "size-6" : "size-5"} />
+                    </span>
+                    <ArrowUpRight
+                      aria-hidden="true"
+                      className="size-5 text-muted transition-[color,translate] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-foreground"
+                    />
+                  </div>
+                  <div className="mt-auto flex flex-col gap-1.5">
+                    <h3 className={cn("font-display font-semibold", core ? "text-h3" : "text-lead")}>
+                      <Link href={href(`/services#${service.id}`)} className="after:absolute after:inset-0 after:rounded-md">
+                        {service.shortTitle}
+                      </Link>
+                    </h3>
+                    <p className="text-small text-muted">{service.oneLiner}</p>
+                  </div>
+                </Card>
+              </Reveal>
+            );
+          })}
         </ul>
       </Container>
     </section>

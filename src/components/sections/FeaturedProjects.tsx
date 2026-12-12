@@ -1,8 +1,11 @@
-import { projects } from "@/data/projects";
+import { getProjects } from "@/data/projects";
+import { getI18n } from "@/i18n/server";
 import { Button, Container, SectionHeading } from "@/components/ui";
 import { ProjectShowcase } from "@/components/projects/ProjectShowcase";
 
-export function FeaturedProjects() {
+export async function FeaturedProjects() {
+  const { locale, t, href } = await getI18n();
+  const projects = getProjects(locale);
   if (projects.length === 0) return null;
 
   return (
@@ -12,15 +15,19 @@ export function FeaturedProjects() {
           <SectionHeading
             id="projects-title"
             index="02"
-            eyebrow="Selected projects"
-            title="Recent work"
-            description="Pick a project to see the real screen, the stack behind it and where to try it."
+            eyebrow={t.featured.eyebrow}
+            title={t.featured.title}
+            description={t.featured.description}
           />
-          <Button href="/projects" variant="outline" className="self-start md:self-auto">
-            View all projects
+          <Button href={href("/projects")} variant="outline" className="self-start md:self-auto">
+            {t.featured.viewAll}
           </Button>
         </div>
-        <ProjectShowcase projects={projects} />
+        <ProjectShowcase
+          projects={projects}
+          caseHrefs={projects.map((project) => href(`/projects/${project.slug}`))}
+          t={{ ...t.featured, prototype: t.common.prototype }}
+        />
       </Container>
     </section>
   );

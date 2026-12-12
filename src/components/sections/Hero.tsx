@@ -1,11 +1,15 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { siteConfig } from "@/config/site";
-import { projects } from "@/data/projects";
+import { getProjects } from "@/data/projects";
+import { fill } from "@/i18n/config";
+import { getI18n } from "@/i18n/server";
 import { Button, Container } from "@/components/ui";
 import { HeroShowcase } from "./HeroShowcase";
 
-export function Hero() {
+export async function Hero() {
+  const { locale, t, href } = await getI18n();
+  const projects = getProjects(locale);
   const total = projects.length;
   const live = projects.filter((project) => project.demoUrl).length;
 
@@ -18,34 +22,33 @@ export function Hero() {
             id="hero-title"
             className="text-[clamp(2.375rem,1.7rem+2.9vw,4rem)] leading-[1.04] font-semibold tracking-[-0.03em] text-foreground"
           >
-            Building digital experiences that move businesses{" "}
+            {t.hero.headline}{" "}
             {/* The one accent moment on light pages: an orange stroke under the brand word. */}
-            <span className="underline decoration-accent decoration-[0.09em] underline-offset-[0.14em]">forward.</span>
+            <span className="underline decoration-accent decoration-[0.09em] underline-offset-[0.14em]">{t.hero.headlineAccent}</span>
           </h1>
           <p className="max-w-lg text-lead text-muted">
-            We design and develop modern websites, mobile applications, and digital solutions that help businesses turn
-            ideas into impactful products.
+            {t.hero.lead}
           </p>
           <div className="flex flex-col gap-3 sm:flex-row">
-            <Button href="/contact" size="lg">
-              Start a Project
+            <Button href={href("/contact")} size="lg">
+              {t.hero.primary}
             </Button>
-            <Button href="/services" size="lg" variant="outline">
-              See our services
+            <Button href={href("/services")} size="lg" variant="outline">
+              {t.hero.secondary}
             </Button>
           </div>
           <Link
-            href="/projects"
-            className="group inline-flex min-h-11 items-center gap-3 self-start border-t border-border pt-5 text-small text-muted transition-colors hover:text-foreground"
+            href={href("/projects")}
+            className="group inline-flex min-h-11 items-center gap-2 self-start text-small text-muted transition-colors hover:text-foreground"
           >
             <span>
-              <span className="font-semibold text-foreground tabular-nums">{total} projects</span>,{" "}
-              <span className="tabular-nums">{live}</span> with live demos
+              <span className="font-semibold text-foreground tabular-nums">{fill(t.hero.proofProjects, { count: total })}</span>,{" "}
+              <span className="tabular-nums">{fill(t.hero.proofLive, { count: live })}</span>
             </span>
             <ArrowRight aria-hidden="true" className="size-4 transition-transform group-hover:translate-x-1" />
           </Link>
         </div>
-        <HeroShowcase />
+        <HeroShowcase projects={projects} href={href} />
       </Container>
     </section>
   );
