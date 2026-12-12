@@ -10,9 +10,9 @@ import {
 
 /* Each skeleton copies the container, grid and spacing classes of its page, so nothing jumps when content arrives. */
 
-export function HomeSkeleton() {
+export function HomeSkeleton({ label = "Loading home page" }: { label?: string }) {
   return (
-    <SkeletonPage label="Loading home page">
+    <SkeletonPage label={label}>
       <Container className="grid items-center gap-14 pt-10 pb-section-sm sm:pt-14 lg:grid-cols-[1fr_1.05fr] lg:gap-14 lg:pt-16 lg:pb-section">
         <div className="flex flex-col gap-7">
           <SkeletonText lines={1} size="caption" className="w-56" />
@@ -26,7 +26,7 @@ export function HomeSkeleton() {
             <SkeletonButton size="lg" className="w-full sm:w-48" />
             <SkeletonButton size="lg" className="w-full sm:w-52" />
           </div>
-          <div className="flex min-h-11 items-center border-t border-border pt-5 sm:w-56">
+          <div className="flex min-h-11 items-center sm:w-56">
             <SkeletonText lines={1} size="small" className="w-48" />
           </div>
         </div>
@@ -46,24 +46,25 @@ export function HomeSkeleton() {
             ))}
             <Skeleton className="absolute right-0 bottom-0 aspect-[266/574] w-[25%] rounded-[16%/7.4%]" />
           </div>
-          <SkeletonText lines={1} size="caption" className="mt-5 w-4/5" />
         </div>
       </Container>
       <div className="bg-surface py-section">
         <Container className="flex flex-col gap-12">
-          <SkeletonSectionHeading index />
-          <div className="grid gap-6 md:grid-cols-2">
-            {[0, 1].map((i) => (
-              <div key={i} className="flex flex-col gap-5 rounded-md border border-border bg-background p-6 sm:p-8">
-                <Skeleton className="size-12 rounded-md" />
-                <SkeletonHeadingLines lines={1} className="text-h2" widths={["w-2/3"]} />
-                <SkeletonText lines={3} size="lead" />
-                <span className="mt-1 flex flex-wrap gap-2">
-                  {["w-36", "w-24", "w-32", "w-36"].map((w, j) => (
-                    <Skeleton key={j} className={cn("h-[1.6rem] rounded-sm", w)} />
-                  ))}
-                </span>
-                <SkeletonText lines={1} size="small" className="mt-4 w-28" />
+          <SkeletonSectionHeading index descriptionLines={1} />
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {[true, true, false, false, false, false].map((core, i) => (
+              <div
+                key={i}
+                className={cn(
+                  "flex min-h-44 flex-col gap-5 rounded-md border border-border bg-background p-6 sm:p-8",
+                  core && "lg:col-span-2",
+                )}
+              >
+                <Skeleton className={cn("rounded-md", core ? "size-12" : "size-11")} />
+                <div className="mt-auto flex flex-col gap-1.5">
+                  <SkeletonHeadingLines lines={1} className={core ? "text-h3" : "text-lead"} widths={["w-1/2"]} />
+                  <SkeletonText lines={1} size="small" className="w-4/5" />
+                </div>
               </div>
             ))}
           </div>
@@ -73,9 +74,9 @@ export function HomeSkeleton() {
   );
 }
 
-export function ServicesSkeleton() {
+export function ServicesSkeleton({ label = "Loading services" }: { label?: string }) {
   return (
-    <SkeletonPage label="Loading services">
+    <SkeletonPage label={label}>
       <Container className="pt-12 pb-section-sm sm:pt-16 lg:pt-20">
         <SkeletonSectionHeading page descriptionLines={3} />
       </Container>
@@ -115,9 +116,9 @@ export function ServicesSkeleton() {
   );
 }
 
-export function ProjectsSkeleton() {
+export function ProjectsSkeleton({ label = "Loading projects" }: { label?: string }) {
   return (
-    <SkeletonPage label="Loading projects">
+    <SkeletonPage label={label}>
       <Container className="flex flex-col gap-12 pt-12 pb-section sm:pt-16 lg:pt-20">
         <SkeletonSectionHeading page descriptionLines={2} />
         <div className="flex flex-col gap-10">
@@ -137,63 +138,52 @@ export function ProjectsSkeleton() {
   );
 }
 
-export function ProjectDetailSkeleton() {
+export function ProjectDetailSkeleton({ label = "Loading project" }: { label?: string }) {
   return (
-    <SkeletonPage label="Loading project">
+    <SkeletonPage label={label}>
       <Container className="flex flex-col gap-10 pt-8 pb-section sm:pt-12">
         <div className="flex h-11 items-center">
           <SkeletonText lines={1} size="small" className="w-24" />
         </div>
-        <div className="grid gap-8 lg:grid-cols-[1.3fr_1fr] lg:items-end">
-          <div className="flex flex-col gap-5">
-            <div className="flex gap-2">
-              <Skeleton className="h-[1.6rem] w-24 rounded-sm" />
-              <Skeleton className="h-[1.6rem] w-28 rounded-sm" />
-            </div>
-            <SkeletonHeadingLines lines={1} className="text-h1" widths={["w-3/4"]} />
-            <SkeletonText lines={2} size="lead" />
-            <div className="flex flex-col gap-3 sm:flex-row">
-              <SkeletonButton className="w-full sm:w-48" />
-              <SkeletonButton className="w-full sm:w-48" />
-            </div>
+        <div className="flex max-w-3xl flex-col gap-5">
+          <SkeletonText lines={1} size="caption" className="w-48" />
+          <SkeletonHeadingLines lines={1} className="text-h1" widths={["w-3/4"]} />
+          <SkeletonText lines={2} size="lead" />
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <SkeletonButton className="w-full sm:w-44" />
+            <SkeletonButton className="w-full sm:w-48" />
           </div>
-          <div className="grid grid-cols-2 gap-6 border-t border-border pt-6 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8">
-            {[0, 1].map((i) => (
-              <div key={i} className="flex flex-col gap-1">
-                <SkeletonText lines={1} size="small" className="w-16" />
-                <SkeletonText lines={1} className="w-28" />
-              </div>
+          <div className="flex flex-wrap gap-1.5 pt-1">
+            {["w-14", "w-12", "w-8", "w-14", "w-24", "w-14", "w-20", "w-16"].map((w, i) => (
+              <Skeleton key={i} className={cn("h-[1.6rem] rounded-sm", w)} />
             ))}
-            <div className="col-span-2 flex flex-col gap-2">
-              <SkeletonText lines={1} size="small" className="w-28" />
-              <div className="flex flex-wrap gap-1.5">
-                {["w-16", "w-14", "w-10", "w-14", "w-24", "w-14", "w-20", "w-16"].map((w, i) => (
-                  <Skeleton key={i} className={cn("h-[1.6rem] rounded-sm", w)} />
-                ))}
-              </div>
-            </div>
           </div>
         </div>
-        <Skeleton className="aspect-video w-full rounded-lg" />
-        <div className="grid gap-12 lg:grid-cols-[1fr_1.4fr] lg:gap-20">
-          <div className="flex flex-col gap-4">
+        <div className="rounded-lg bg-surface p-3 sm:p-6 lg:p-10">
+          <Skeleton className="aspect-video w-full rounded-md" />
+        </div>
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)] lg:gap-16">
+          <div className="flex flex-col gap-3">
             <SkeletonHeadingLines lines={1} className="text-h3" widths={["w-32"]} />
-            <SkeletonText lines={6} size="lead" />
+            <SkeletonText lines={5} />
           </div>
-          <div className="flex flex-col gap-5">
+          <div className="flex flex-col gap-3">
             <SkeletonHeadingLines lines={1} className="text-h3" widths={["w-40"]} />
-            <div className="flex flex-col gap-4">
+            <div className="grid gap-x-8 sm:grid-cols-2">
               {Array.from({ length: 6 }, (_, i) => (
-                <div key={i} className="flex gap-3">
-                  <Skeleton className="mt-1.5 size-4 shrink-0" />
-                  <SkeletonText lines={2} className="w-full" />
+                <div key={i} className="flex gap-3 border-t border-border py-4">
+                  <Skeleton className="mt-1 h-3 w-5 shrink-0" />
+                  <SkeletonText lines={2} size="small" className="w-full" />
                 </div>
               ))}
             </div>
           </div>
         </div>
         <div className="flex flex-col gap-6 border-t border-border pt-10">
-          <SkeletonHeadingLines lines={1} className="text-h3" widths={["w-28"]} />
+          <div className="flex items-baseline justify-between">
+            <SkeletonHeadingLines lines={1} className="text-h3" widths={["w-28"]} />
+            <SkeletonText lines={1} size="small" className="w-20" />
+          </div>
           <div className="grid gap-x-6 gap-y-8 md:grid-cols-2">
             {[0, 1, 2, 3].map((i) => (
               <div key={i} className="flex flex-col gap-3">
@@ -208,9 +198,9 @@ export function ProjectDetailSkeleton() {
   );
 }
 
-export function AboutSkeleton() {
+export function AboutSkeleton({ label = "Loading about page" }: { label?: string }) {
   return (
-    <SkeletonPage label="Loading about page">
+    <SkeletonPage label={label}>
       <Container className="grid gap-12 pt-12 pb-section sm:pt-16 lg:grid-cols-[1.2fr_1fr] lg:items-end lg:pt-20">
         <SkeletonSectionHeading page titleLines={2} descriptionLines={3} />
         <div className="flex flex-col gap-2 rounded-lg bg-surface p-8">
@@ -231,22 +221,32 @@ export function AboutSkeleton() {
   );
 }
 
-export function ContactSkeleton() {
+export function ContactSkeleton({ label = "Loading contact page" }: { label?: string }) {
   return (
-    <SkeletonPage label="Loading contact page">
-      <Container className="grid gap-14 pt-12 pb-section sm:pt-16 lg:grid-cols-[1fr_1.5fr] lg:gap-20 lg:pt-20">
-        <div className="flex flex-col gap-10">
-          <SkeletonSectionHeading page titleLines={2} descriptionLines={3} />
-          <div className="flex flex-col divide-y divide-border border-y border-border">
-            <div className="flex items-start gap-4 py-5">
-              <Skeleton className="mt-0.5 size-5 shrink-0" />
-              <div className="flex w-full flex-col gap-0.5">
-                <SkeletonText lines={1} size="small" className="w-12" />
-                <Skeleton className="h-11 w-56 rounded-sm" />
-              </div>
+    <SkeletonPage label={label}>
+      <Container className="flex flex-col gap-12 pt-12 pb-section sm:pt-16 lg:pt-20">
+        <SkeletonSectionHeading page descriptionLines={1} />
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-10">
+          <div className="flex flex-col gap-6 rounded-lg border border-border p-6 sm:p-10">
+            <div className="grid gap-6 sm:grid-cols-2">
+              {Array.from({ length: 6 }, (_, i) => (
+                <SkeletonField key={i} />
+              ))}
+              <SkeletonField tall className="sm:col-span-2" />
             </div>
-            <div className="flex flex-col gap-2 py-5">
-              <SkeletonText lines={1} size="small" className="w-24" />
+            <div className="flex items-center gap-3 py-2">
+              <Skeleton className="size-5 shrink-0 rounded-[4px]" />
+              <SkeletonText lines={1} className="w-full max-w-md" />
+            </div>
+            <SkeletonButton size="lg" className="w-full sm:w-56" />
+          </div>
+          <div className="flex flex-col gap-6 rounded-lg bg-surface p-6 sm:p-8">
+            <div className="flex flex-col gap-2">
+              <SkeletonText lines={1} size="lead" className="w-32" />
+              <SkeletonText lines={1} className="w-48" />
+            </div>
+            <div className="flex flex-col gap-3 border-t border-border pt-6">
+              <SkeletonText lines={1} size="small" className="w-28" />
               <div className="flex gap-2">
                 {[0, 1, 2].map((i) => (
                   <Skeleton key={i} className="size-11 rounded-md" />
@@ -254,22 +254,6 @@ export function ContactSkeleton() {
               </div>
             </div>
           </div>
-        </div>
-        <div className="flex flex-col gap-8 rounded-lg border border-border p-6 sm:p-10">
-          <SkeletonHeadingLines lines={1} className="text-h2" widths={["w-1/2"]} />
-          <SkeletonText lines={2} size="small" />
-          <div className="grid gap-6 sm:grid-cols-2">
-            {/* Same order as the form: name, email (hint), phone (hint), category, budget, deadline. */}
-            {[false, true, true, false, false, false].map((hint, i) => (
-              <SkeletonField key={i} hint={hint} />
-            ))}
-            <SkeletonField tall hint className="sm:col-span-2" />
-          </div>
-          <div className="flex items-start gap-3 py-2">
-            <Skeleton className="mt-0.5 size-5 shrink-0 rounded-[4px]" />
-            <SkeletonText lines={2} className="w-full max-w-md" />
-          </div>
-          <SkeletonButton size="lg" className="w-full sm:w-56" />
         </div>
       </Container>
       <div className="bg-surface py-section">

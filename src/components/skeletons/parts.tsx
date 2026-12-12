@@ -33,14 +33,25 @@ export function SkeletonSectionHeading({
   index = false,
   titleLines = 1,
   descriptionLines = 2,
+  split = false,
   className,
 }: {
   page?: boolean;
   index?: boolean;
   titleLines?: number;
   descriptionLines?: number;
+  /** Mirrors SectionHeading layout="split": description beside the title on wide screens. */
+  split?: boolean;
   className?: string;
 }) {
+  if (split) {
+    return (
+      <div className={cn("grid gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-end lg:gap-16", className)}>
+        <SkeletonSectionHeading page={page} index={index} titleLines={titleLines} descriptionLines={0} />
+        <SkeletonText lines={descriptionLines} size="lead" className="lg:max-w-md lg:pb-1" />
+      </div>
+    );
+  }
   return (
     <div className={cn("flex max-w-2xl flex-col gap-4", className)}>
       <span className="flex items-center gap-3 text-caption">
