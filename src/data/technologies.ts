@@ -89,3 +89,12 @@ const byLocale: Record<Locale, TechnologyGroup[]> = {
 export function getTechnologyGroups(locale: Locale): TechnologyGroup[] {
   return byLocale[locale];
 }
+
+const logoByName = new Map(
+  getTechnologyGroups("en").flatMap((group) => group.items.map((item) => [item.name.toLowerCase(), item.logo] as const)),
+);
+
+/** Logo path for a tool name used elsewhere (e.g. a service's stack), or null when there is none. */
+export function techLogo(name: string): string | null {
+  return logoByName.get(name.toLowerCase()) ?? null;
+}

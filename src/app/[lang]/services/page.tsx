@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { getServices } from "@/data/services";
 import { getI18n } from "@/i18n/server";
 import { pageMetadata } from "@/i18n/metadata";
 import { Container, SectionHeading } from "@/components/ui";
 import { ServiceDetail } from "@/components/services/ServiceDetail";
+import { ServicesNav } from "@/components/services/ServicesNav";
 import { CtaBanner } from "@/components/sections/CtaBanner";
 import { Pricing } from "@/components/sections/Pricing";
 
@@ -33,30 +33,20 @@ export default async function ServicesPage() {
         />
       </Container>
 
-      <Container className="grid gap-12 pb-section lg:grid-cols-[14rem_1fr] lg:gap-16">
-        <nav aria-label={t.navLabel} className="min-w-0 lg:sticky lg:top-[calc(var(--header-height)+2rem)] lg:self-start">
-          <p className="mb-3 font-mono text-caption text-muted">{t.onThisPage}</p>
-          <ol className="flex gap-2 overflow-x-auto pb-2 lg:flex-col lg:gap-0 lg:overflow-visible lg:pb-0">
-            {services.map((service, index) => (
-              <li key={service.id} className="shrink-0">
-                <Link
-                  href={`#${service.id}`}
-                  className="flex min-h-11 items-center gap-3 rounded-sm border border-border px-3 text-small whitespace-nowrap text-muted transition-colors hover:border-primary hover:text-foreground lg:border-0 lg:border-l-2 lg:border-l-border lg:px-4 lg:hover:border-l-primary"
-                >
-                  <span className="font-mono text-caption tabular-nums">{String(index + 1).padStart(2, "0")}</span>
-                  {service.shortTitle}
-                </Link>
-              </li>
-            ))}
-          </ol>
-        </nav>
+      <Container className="grid gap-8 pb-section lg:grid-cols-[13rem_1fr] lg:gap-12">
+        <ServicesNav
+          items={services.map((service) => ({ id: service.id, label: service.shortTitle }))}
+          title={t.onThisPage}
+          label={t.navLabel}
+        />
 
-        <div className="flex min-w-0 flex-col gap-section-sm">
+        <div className="flex min-w-0 flex-col gap-6">
           {services.map((service, index) => (
             <ServiceDetail
               key={service.id}
               service={service}
               index={index}
+              total={services.length}
               quoteHref={href(`/contact?service=${service.id}`)}
               t={t}
             />
