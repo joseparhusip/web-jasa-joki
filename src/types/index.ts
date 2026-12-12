@@ -17,6 +17,8 @@ export interface Service {
   shortTitle: string;
   icon: ServiceIconName;
   summary: string;
+  /** One short line for compact cards on the home page. */
+  oneLiner: string;
   description: string;
   offerings: ServiceOffering[];
   features: string[];

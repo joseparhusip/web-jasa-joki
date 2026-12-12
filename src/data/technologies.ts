@@ -1,4 +1,4 @@
-import { projects } from "./projects";
+import type { Locale } from "@/i18n/config";
 
 export type Technology = {
   /** Must match the name used in a project's `stack` so usage can be counted. */
@@ -8,10 +8,11 @@ export type Technology = {
   onThisSite?: boolean;
 };
 
-export type TechnologyGroup = { label: string; note: string; items: Technology[] };
+export type TechnologyGroup = { id: string; label: string; note: string; items: Technology[] };
 
-export const technologyGroups: TechnologyGroup[] = [
+const groupsEn: TechnologyGroup[] = [
   {
+    id: "interface",
     label: "Interface",
     note: "Websites, web apps and dashboards",
     items: [
@@ -24,6 +25,7 @@ export const technologyGroups: TechnologyGroup[] = [
     ],
   },
   {
+    id: "mobile",
     label: "Mobile",
     note: "Android and iOS from one codebase",
     items: [
@@ -33,6 +35,7 @@ export const technologyGroups: TechnologyGroup[] = [
     ],
   },
   {
+    id: "backend",
     label: "Backend & APIs",
     note: "Business logic, auth and integrations",
     items: [
@@ -45,6 +48,7 @@ export const technologyGroups: TechnologyGroup[] = [
     ],
   },
   {
+    id: "data",
     label: "Data & AI",
     note: "Storage, analysis and automation",
     items: [
@@ -59,6 +63,7 @@ export const technologyGroups: TechnologyGroup[] = [
     ],
   },
   {
+    id: "delivery",
     label: "Delivery & design",
     note: "From Figma file to running container",
     items: [
@@ -68,9 +73,19 @@ export const technologyGroups: TechnologyGroup[] = [
   },
 ];
 
-/** Projects on this site whose stack lists the technology. */
-export function projectsUsing(name: string): number {
-  return projects.filter((project) => project.stack.includes(name)).length;
-}
+const groupsId: Record<string, { label: string; note: string }> = {
+  interface: { label: "Antarmuka", note: "Website, aplikasi web, dan dashboard" },
+  mobile: { label: "Mobile", note: "Android dan iOS dari satu kode" },
+  backend: { label: "Backend & API", note: "Logika bisnis, login, dan integrasi" },
+  data: { label: "Data & AI", note: "Penyimpanan, analisis, dan otomasi" },
+  delivery: { label: "Rilis & desain", note: "Dari file Figma sampai aplikasi berjalan di server" },
+};
 
-export const technologyCount = technologyGroups.reduce((sum, group) => sum + group.items.length, 0);
+const byLocale: Record<Locale, TechnologyGroup[]> = {
+  en: groupsEn,
+  id: groupsEn.map((group) => ({ ...group, ...groupsId[group.id] })),
+};
+
+export function getTechnologyGroups(locale: Locale): TechnologyGroup[] {
+  return byLocale[locale];
+}

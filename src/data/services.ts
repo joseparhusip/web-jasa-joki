@@ -1,8 +1,11 @@
 import type { Service } from "@/types";
+import type { Locale } from "@/i18n/config";
 
-export const services: Service[] = [
+/* English is the base; Indonesian text below replaces the text fields by id. */
+const servicesEn: Service[] = [
   {
     id: "web-development",
+    oneLiner: "Company sites, stores and web apps that load fast.",
     title: "Website Development",
     shortTitle: "Web Development",
     icon: "web",
@@ -44,6 +47,7 @@ export const services: Service[] = [
   },
   {
     id: "mobile-development",
+    oneLiner: "Android and iOS apps from one Flutter codebase.",
     title: "Mobile Application Development",
     shortTitle: "Mobile App Development",
     icon: "mobile",
@@ -81,6 +85,7 @@ export const services: Service[] = [
   },
   {
     id: "ui-ux-design",
+    oneLiner: "Research, prototypes and Figma design systems.",
     title: "UI/UX Design",
     shortTitle: "UI/UX Design",
     icon: "design",
@@ -122,6 +127,7 @@ export const services: Service[] = [
   },
   {
     id: "dashboard-development",
+    oneLiner: "Admin panels built around daily decisions.",
     title: "Dashboard & Admin Panel",
     shortTitle: "Dashboard Development",
     icon: "dashboard",
@@ -163,6 +169,7 @@ export const services: Service[] = [
   },
   {
     id: "data-analytics",
+    oneLiner: "Clean data and reports your team will open.",
     title: "Data & Analytics",
     shortTitle: "Data & Analytics",
     icon: "data",
@@ -204,6 +211,7 @@ export const services: Service[] = [
   },
   {
     id: "maintenance",
+    oneLiner: "Fixes, speed work and new features for live products.",
     title: "Maintenance & Optimization",
     shortTitle: "Maintenance & Optimization",
     icon: "maintenance",
@@ -245,6 +253,192 @@ export const services: Service[] = [
   },
 ];
 
-export function getServiceById(id: string): Service | undefined {
-  return services.find((service) => service.id === id);
+type ServiceText = Omit<Service, "id" | "icon" | "tier" | "technologies">;
+
+const servicesId: Record<string, ServiceText> = {
+  "web-development": {
+    oneLiner: "Website perusahaan, toko online, dan aplikasi web yang cepat dibuka.",
+    title: "Pembuatan Website",
+    shortTitle: "Pembuatan Website",
+    summary:
+      "Website perusahaan, landing page, toko online, dan aplikasi web khusus yang tetap cepat dibuka di HP kelas menengah.",
+    description:
+      "Kami membuat website yang mudah dirawat: kode yang rapi, komponen yang bisa dipakai ulang, dan konten yang bisa Anda ubah sendiri tanpa harus menghubungi kami. Landing page maupun aplikasi web lengkap sama-sama kami cek kecepatan, aksesibilitas, dan tampilannya di HP.",
+    offerings: [
+      {
+        title: "Website Company Profile",
+        description: "Halaman yang menjelaskan bisnis Anda, menampilkan hasil kerja, dan memudahkan orang menghubungi Anda.",
+      },
+      { title: "Landing Page", description: "Satu halaman fokus untuk kampanye, peluncuran produk, atau pendaftaran acara." },
+      {
+        title: "Website Toko Online",
+        description: "Katalog, keranjang, dan checkout yang terhubung ke layanan pembayaran dan pengiriman yang Anda pakai.",
+      },
+      {
+        title: "Aplikasi Web Khusus",
+        description: "Sistem booking, portal, dan aplikasi internal yang mengikuti cara kerja tim Anda.",
+      },
+    ],
+    features: [
+      "Tampilan dirancang terpisah untuk HP, tablet, dan desktop",
+      "Pengaturan SEO, sitemap, dan pratinjau link di setiap halaman",
+      "Struktur konten yang bisa Anda ubah sendiri, dengan atau tanpa CMS",
+      "Analytics dan pelacakan formulir terpasang sebelum website tayang",
+    ],
+    benefits: [
+      "Pengunjung dengan internet lambat tetap bisa melihat konten dengan cepat",
+      "Mesin pencari bisa membaca dan mengindeks setiap halaman",
+      "Halaman baru memakai komponen yang sudah ada, jadi perubahan berikutnya lebih hemat",
+    ],
+  },
+  "mobile-development": {
+    oneLiner: "Aplikasi Android dan iOS dari satu kode Flutter.",
+    title: "Pembuatan Aplikasi Mobile",
+    shortTitle: "Aplikasi Mobile",
+    summary: "Aplikasi Android dan lintas platform dengan Flutter, dari prototipe pertama sampai terbit di Play Store.",
+    description:
+      "Sebagian besar aplikasi mobile kami dibuat dengan Flutter, jadi satu kode bisa dipakai untuk Android dan iOS. Kami mulai dari tugas yang dilakukan pengguna Anda setiap hari, mengetes di HP sungguhan sejak awal, lalu menyiapkan versi rilis dan halaman toko aplikasinya bersama Anda.",
+    offerings: [
+      {
+        title: "Aplikasi Android",
+        description: "Aplikasi Android yang terasa native, diterbitkan di Google Play dengan akun developer Anda.",
+      },
+      {
+        title: "Aplikasi Lintas Platform",
+        description: "Satu kode untuk Android dan iOS saat Anda butuh keduanya tanpa biaya dua kali lipat.",
+      },
+      {
+        title: "Pengembangan Flutter",
+        description: "Membuat aplikasi Flutter baru, atau melanjutkan dan merapikan proyek Flutter yang sudah ada.",
+      },
+    ],
+    features: [
+      "Layar yang tetap bisa dipakai saat sinyal tidak stabil",
+      "Notifikasi, kamera, lokasi, dan fitur HP lainnya",
+      "Terhubung ke API yang sudah Anda punya, atau backend baru yang kami buat",
+      "Versi rilis dan persiapan halaman di toko aplikasi",
+    ],
+    benefits: [
+      "Pengguna Android dan iOS mendapat fitur yang sama di waktu yang sama",
+      "Kode sumber dan akun toko aplikasi menjadi milik Anda",
+      "Prototipe yang sudah dites membantu memastikan alurnya sebelum pengembangan penuh",
+    ],
+  },
+  "ui-ux-design": {
+    oneLiner: "Riset, prototipe, dan design system di Figma.",
+    title: "Desain UI/UX",
+    shortTitle: "Desain UI/UX",
+    summary:
+      "Riset, wireframe, dan desain tampilan di Figma, diserahkan sebagai kumpulan komponen yang siap dipakai developer.",
+    description:
+      "Desain dimulai dari orang yang akan memakai produknya: apa yang ingin mereka selesaikan dan di mana mereka kesulitan. Dari situ kami buat wireframe, mengetes prototipe yang bisa diklik, lalu mendesain tampilan akhir sebagai sistem komponen yang terdokumentasi, bukan kumpulan layar yang terpisah-pisah.",
+    offerings: [
+      { title: "Riset Pengguna", description: "Wawancara dan tinjauan produk Anda saat ini untuk menemukan di mana pengguna berhenti." },
+      { title: "Wireframe", description: "Kerangka tata letak sederhana untuk menyepakati struktur dan alur sebelum desain visual dimulai." },
+      { title: "Prototipe", description: "Prototipe Figma yang bisa diklik dan dicoba oleh pengguna sungguhan." },
+      { title: "Desain Tampilan", description: "Layar akhir yang dibangun dari komponen, warna, dan gaya huruf yang sama." },
+    ],
+    features: [
+      "File Figma tersusun per alur, lengkap dengan komponen dan variannya",
+      "Design token untuk warna, huruf, dan jarak",
+      "Pengecekan aksesibilitas untuk kontras dan ukuran area sentuh",
+      "Catatan serah terima untuk developer di setiap kondisi interaktif",
+    ],
+    benefits: [
+      "Masalah ditemukan di prototipe, saat masih murah untuk diperbaiki",
+      "Developer membangun dari satu sistem, jadi tampilan tetap konsisten",
+      "Brand Anda terlihat sama di web dan mobile",
+    ],
+  },
+  "dashboard-development": {
+    oneLiner: "Panel admin yang dibuat untuk keputusan sehari-hari.",
+    title: "Dashboard & Panel Admin",
+    shortTitle: "Dashboard & Admin",
+    summary:
+      "Panel admin dan sistem manajemen yang layar pertamanya langsung menjawab pertanyaan yang paling sering ditanyakan tim Anda.",
+    description:
+      "Dashboard berguna kalau membantu orang memutuskan langkah berikutnya. Kami mulai dengan mendata keputusan yang diambil tim Anda setiap hari, lalu merancang tabel, filter, dan grafik untuk keputusan itu, lengkap dengan hak akses siapa yang boleh melihat dan mengubah apa.",
+    offerings: [
+      { title: "Dashboard Bisnis", description: "Ringkasan harian pesanan, stok, pendapatan, atau apa pun yang menggerakkan bisnis Anda." },
+      { title: "Sistem Manajemen", description: "Panel admin untuk mengelola produk, anggota, booking, atau petugas lapangan." },
+      { title: "Dashboard Laporan", description: "Laporan terjadwal dan sesuai permintaan yang menggantikan kerja manual di spreadsheet." },
+      { title: "Visualisasi Data", description: "Grafik yang masing-masing menjawab satu pertanyaan jelas, mudah dibaca sekilas." },
+    ],
+    features: [
+      "Hak akses berbeda untuk admin, staf, dan pembaca",
+      "Pencarian, filter, dan ekspor di setiap tabel data",
+      "Tampilan saat data kosong, sedang dimuat, dan error di setiap halaman",
+      "Riwayat perubahan untuk data yang penting",
+    ],
+    benefits: [
+      "Lebih sedikit waktu mengumpulkan angka, lebih banyak waktu untuk bertindak",
+      "Semua orang memakai sumber data yang sama, bukan file terpisah",
+      "Hak akses menjaga data sensitif tetap di tangan orang yang tepat",
+    ],
+  },
+  "data-analytics": {
+    oneLiner: "Data yang rapi dan laporan yang benar-benar dibuka tim Anda.",
+    title: "Data & Analitik",
+    shortTitle: "Data & Analitik",
+    summary:
+      "Membersihkan, menggabungkan, dan melaporkan data yang sudah Anda punya, supaya laporan tidak lagi bergantung pada spreadsheet satu orang.",
+    description:
+      "Banyak bisnis sebenarnya sudah mengumpulkan data yang dibutuhkan, tapi tersebar di file ekspor, spreadsheet, dan database aplikasi. Kami membersihkannya, menggabungkannya jadi satu, lalu membuat laporan dan dashboard interaktif yang benar-benar dibuka tim Anda.",
+    offerings: [
+      { title: "Pengolahan Data", description: "Script dan alur otomatis yang membersihkan dan menggabungkan data dari sumber yang sudah ada." },
+      { title: "Business Intelligence", description: "Satu model data bersama dengan definisi yang jelas untuk setiap angka." },
+      { title: "Dashboard Interaktif", description: "Dashboard dengan filter untuk melihat tren per periode, wilayah, atau produk." },
+      { title: "Solusi Laporan", description: "Laporan rutin dalam format yang sudah biasa dibaca tim Anda." },
+    ],
+    features: [
+      "Pemeriksaan data untuk menemukan data kosong dan ganda sebelum dianalisis",
+      "Definisi setiap angka tertulis, jadi artinya sama untuk semua orang",
+      "Pembaruan otomatis, bukan salin-tempel manual",
+      "Ekspor ke spreadsheet dan PDF",
+    ],
+    benefits: [
+      "Laporan siap tepat waktu tanpa persiapan manual",
+      "Keputusan diambil dari satu versi angka yang disepakati",
+      "Alur datanya terdokumentasi, jadi tidak bergantung pada satu orang",
+    ],
+  },
+  maintenance: {
+    oneLiner: "Perbaikan, percepatan, dan fitur baru untuk produk yang sudah berjalan.",
+    title: "Maintenance & Optimasi",
+    shortTitle: "Maintenance & Optimasi",
+    summary:
+      "Perbaikan bug, percepatan, dan fitur baru untuk website dan aplikasi yang sudah berjalan, termasuk yang bukan buatan kami.",
+    description:
+      "Software terus berubah setelah diluncurkan: library perlu diperbarui, browser berubah, dan pengguna meminta fitur baru. Kami mulai dengan meninjau kodenya, memperbaiki yang rusak lebih dulu, lalu mengerjakan perbaikan lain dalam rilis kecil yang sudah dites.",
+    offerings: [
+      { title: "Perbaikan Bug", description: "Mencari penyebab, memperbaiki, dan mengetes masalah yang dilaporkan, dimulai dari yang menghambat pengguna." },
+      { title: "Optimasi Kecepatan", description: "Mengukur apa yang membuat halaman atau layar lambat, lalu memperbaiki penyebab terbesar lebih dulu." },
+      { title: "Penambahan Fitur", description: "Fitur baru ditambahkan ke produk yang sudah ada tanpa harus membuat ulang." },
+      { title: "Dukungan Teknis", description: "Bantuan rutin untuk update, pertanyaan hosting, dan masalah mendesak." },
+    ],
+    features: [
+      "Tinjauan kode dengan daftar risiko dan prioritas tertulis",
+      "Update library dan keamanan",
+      "Hasil sebelum dan sesudah yang terukur untuk pekerjaan percepatan",
+      "Rilis kecil dengan catatan perubahan",
+    ],
+    benefits: [
+      "Produk Anda tetap bisa dipakai meski browser dan perangkat terus berubah",
+      "Perbaikan diprioritaskan sesuai dampaknya ke pengguna",
+      "Anda punya catatan jelas tentang apa yang berubah dan alasannya",
+    ],
+  },
+};
+
+const byLocale: Record<Locale, Service[]> = {
+  en: servicesEn,
+  id: servicesEn.map((service) => ({ ...service, ...servicesId[service.id] })),
+};
+
+export function getServices(locale: Locale): Service[] {
+  return byLocale[locale];
+}
+
+export function getServiceById(id: string, locale: Locale = "en"): Service | undefined {
+  return byLocale[locale].find((service) => service.id === id);
 }

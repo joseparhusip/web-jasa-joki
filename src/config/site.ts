@@ -30,11 +30,8 @@ export const siteConfig = {
   shortName: env(process.env.NEXT_PUBLIC_STUDIO_SHORT_NAME) || "Forvex",
   tagline: "Engineered to move you forward.",
   url: resolveSiteUrl(),
-  // Shown on the About page. Rewrite or set to "" if the name changes.
-  nameStory:
-    "Forvex joins forward and vertex. A vertex is where two lines meet and change direction, and that is the job: take what your business does today and turn it into software that moves it forward.",
-  description:
-    "Forvex designs and builds websites, mobile apps, dashboards and data tools for businesses that need them to work on day one.",
+  // Brand line, kept in English on both language versions (it is part of the logo lockup).
+  // Page copy, the description and the name story live in src/i18n/dictionaries.
   contact: {
     email: env(process.env.NEXT_PUBLIC_CONTACT_EMAIL) || "joseparhusip174@gmail.com",
     location: env(process.env.NEXT_PUBLIC_STUDIO_LOCATION),
@@ -44,10 +41,3 @@ export const siteConfig = {
 
 export const isEmailConfigured = siteConfig.contact.email.length > 0;
 
-export const mainNav = [
-  { label: "Home", href: "/" },
-  { label: "Services", href: "/services" },
-  { label: "Projects", href: "/projects" },
-  { label: "About", href: "/about" },
-  { label: "Contact", href: "/contact" },
-] as const;

@@ -1,6 +1,7 @@
 import type { FaqItem, ProcessStep } from "@/types";
+import type { Locale } from "@/i18n/config";
 
-export const processSteps: ProcessStep[] = [
+const processStepsEn: ProcessStep[] = [
   {
     title: "Discovery & Consultation",
     description: "A call or chat about what you want to build, who it is for and what has to be true at launch.",
@@ -33,35 +34,37 @@ export const processSteps: ProcessStep[] = [
   },
 ];
 
-export const principles: { title: string; description: string }[] = [
+type Principle = { title: string; description: string };
+
+const principlesEn: Principle[] = [
   {
     title: "User-centered approach",
-    description: "Screens are designed around the task your user is trying to finish, then tested with people who do that task.",
+    description: "Screens built around the task your users need to finish.",
   },
   {
     title: "Scalable development",
-    description: "Features are built as reusable parts, so adding the tenth page costs less than the first.",
+    description: "Reusable parts, so every new page costs less than the last.",
   },
   {
     title: "Modern technology",
-    description: "Maintained frameworks like Next.js and Flutter, chosen for the project, not for the trend.",
+    description: "Maintained frameworks, picked for the project, not the trend.",
   },
   {
     title: "Clean code & architecture",
-    description: "Typed, reviewed code with a folder structure another developer can follow without us.",
+    description: "Typed, reviewed code any developer can pick up after us.",
   },
   {
     title: "Responsive design",
-    description: "Phone, tablet and desktop layouts are each designed, not one layout squeezed to fit.",
+    description: "Phone, tablet and desktop each get a designed layout.",
   },
   {
     title: "Quality assurance",
-    description: "Every release is checked on real devices, with keyboard navigation and error states included.",
+    description: "Every release checked on real devices before it ships.",
   },
 ];
 
 /* Answers describe how this site and the listed services work; no pricing or timing promises. */
-export const faqs: FaqItem[] = [
+const faqsEn: FaqItem[] = [
   {
     question: "What happens after I send the inquiry form?",
     answer:
@@ -93,3 +96,82 @@ export const faqs: FaqItem[] = [
       "A short description of the problem, who will use the product, and any examples you like. Existing designs, documents or spreadsheets help, but you do not need a full specification.",
   },
 ];
+
+const processStepsId: ProcessStep[] = [
+  {
+    title: "Diskusi & Konsultasi",
+    description: "Ngobrol lewat telepon atau chat tentang apa yang ingin dibuat, untuk siapa, dan apa yang harus siap saat diluncurkan.",
+    deliverable: "Ringkasan tertulis tentang tujuan dan batasan",
+  },
+  {
+    title: "Analisis Kebutuhan",
+    description: "Hasil diskusi kami ubah jadi daftar fitur, dibagi antara yang diluncurkan dulu dan yang bisa menyusul.",
+    deliverable: "Dokumen lingkup kerja dan penawaran harga",
+  },
+  {
+    title: "Desain UI/UX",
+    description: "Wireframe dulu, lalu prototipe yang bisa diklik dan desain akhir yang bisa Anda cek sebelum coding dimulai.",
+    deliverable: "Prototipe Figma dan design system",
+  },
+  {
+    title: "Pengembangan",
+    description: "Dikerjakan dalam siklus pendek. Anda dapat link preview untuk mencoba setiap bagian yang sudah jadi.",
+    deliverable: "Versi preview yang bisa dicoba",
+  },
+  {
+    title: "Pengujian & Kontrol Kualitas",
+    description: "Dicek di HP, tablet, dan browser desktop, termasuk pemakaian keyboard dan pesan error formulir.",
+    deliverable: "Catatan pengujian dan masalah yang sudah diperbaiki",
+  },
+  {
+    title: "Peluncuran & Serah Terima",
+    description: "Kami luncurkan di hosting atau akun toko aplikasi Anda, lalu serahkan kode sumber, akses, dan catatannya.",
+    deliverable: "Produk online, kode sumber, dan dokumentasi",
+  },
+];
+
+const principlesId: Principle[] = [
+  { title: "Berpusat pada pengguna", description: "Setiap layar dibuat untuk tugas yang harus diselesaikan pengguna Anda." },
+  { title: "Mudah dikembangkan", description: "Komponen dipakai ulang, jadi halaman berikutnya makin hemat biaya." },
+  { title: "Teknologi modern", description: "Framework yang terawat, dipilih sesuai proyek, bukan karena tren." },
+  { title: "Kode & arsitektur rapi", description: "Kode yang rapi dan diperiksa, bisa dilanjutkan developer mana pun." },
+  { title: "Desain responsif", description: "HP, tablet, dan desktop masing-masing punya tata letak sendiri." },
+  { title: "Kontrol kualitas", description: "Setiap rilis dicek di perangkat asli sebelum diluncurkan." },
+];
+
+const faqsId: FaqItem[] = [
+  {
+    question: "Apa yang terjadi setelah saya mengirim formulir?",
+    answer:
+      "Anda cek dulu jawaban Anda, tekan Kirim, lalu pesan masuk ke inbox kami sebagai email. Kami membalas ke alamat email yang Anda isi. Tidak ada data yang disimpan di website ini.",
+  },
+  {
+    question: "Bagaimana harga proyek ditentukan?",
+    answer:
+      "Bagian harga menunjukkan harga mulai untuk setiap jenis proyek. Harga tetap untuk proyek Anda keluar setelah tahap Analisis Kebutuhan, saat fitur dan lingkup peluncuran sudah ditulis. Kisaran budget yang Anda pilih di formulir membantu kami menyarankan lingkup yang pas.",
+  },
+  {
+    question: "Bisa mengerjakan aplikasi atau website yang sudah ada?",
+    answer:
+      "Bisa. Layanan Maintenance & Optimasi juga mencakup produk buatan tim lain. Kami mulai dengan meninjau kodenya, lalu menyampaikan temuan kami sebelum memberi penawaran harga.",
+  },
+  {
+    question: "Bisa pesan desain saja, atau pengembangan saja?",
+    answer:
+      "Bisa. Desain UI/UX bisa dipesan terpisah dan selesai dengan serah terima file Figma. Kami juga bisa membangun dari desain yang sudah dimiliki tim Anda.",
+  },
+  {
+    question: "Siapa pemilik kode sumber setelah proyek selesai?",
+    answer:
+      "Anda. Saat serah terima, Anda menerima kode sumber, akun yang kami buat atas nama Anda, dan catatan cara menjalankan serta meluncurkan proyeknya.",
+  },
+  {
+    question: "Apa yang perlu saya siapkan sebelum diskusi?",
+    answer:
+      "Penjelasan singkat tentang masalahnya, siapa yang akan memakai produknya, dan contoh yang Anda suka. Desain, dokumen, atau spreadsheet yang sudah ada akan membantu, tapi Anda tidak perlu spesifikasi lengkap.",
+  },
+];
+
+export const getProcessSteps = (locale: Locale): ProcessStep[] => (locale === "id" ? processStepsId : processStepsEn);
+export const getPrinciples = (locale: Locale): Principle[] => (locale === "id" ? principlesId : principlesEn);
+export const getFaqs = (locale: Locale): FaqItem[] => (locale === "id" ? faqsId : faqsEn);
