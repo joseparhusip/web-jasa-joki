@@ -1,51 +1,59 @@
 import Link from "next/link";
-import { ArrowUpRight, Clock, RotateCcw } from "lucide-react";
-import { formatRupiah, pricingGroups, pricingNotes, type PricingPackage } from "@/data/pricing";
-import { Button, Container, Reveal, SectionHeading } from "@/components/ui";
+import { ArrowUpRight, Check } from "lucide-react";
+import { formatPrice, getPricingGroups, type Currency, type PricingPackage, type PricingUnit } from "@/data/pricing";
+import { fill, type Locale } from "@/i18n/config";
+import type { Dictionary } from "@/i18n/dictionaries";
+import { getI18n } from "@/i18n/server";
+import { Container, Reveal, SectionHeading, TextLink } from "@/components/ui";
+import { CurrencyScope, CurrencyToggle } from "./CurrencySwitch";
 
-const unitLabel: Record<PricingPackage["unit"], string> = {
-  "one-time": "one-time",
-  "per screen": "per screen",
-  "per month": "per month",
-};
+type PricingText = Dictionary["pricing"];
 
-function Terms({ item }: { item: PricingPackage }) {
-  if (item.revisions) {
-    return (
-      <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-        <RotateCcw aria-hidden="true" className="size-3.5" />
-        {item.revisions} revision {item.revisions === 1 ? "round" : "rounds"}
-      </span>
-    );
-  }
-  if (item.allowance) {
-    return (
-      <span className="inline-flex items-center gap-1.5">
-        <Clock aria-hidden="true" className="size-3.5" />
-        {item.allowance}
-      </span>
-    );
-  }
-  return null;
+/* One-time is the default, so only the units that change the meaning get a suffix. */
+const unitSuffix = (unit: PricingUnit, t: PricingText): string | null =>
+  unit === "per screen" ? t.perScreen : unit === "per month" ? t.perMonth : null;
+
+/* A plain label and value: no icon, so it never reads as a refresh or loading control. */
+function Terms({ item, t }: { item: PricingPackage; t: PricingText }) {
+  if (!item.revisions && !item.allowance) return null;
+  const label = item.revisions ? t.revisions : t.bugFixes;
+  const value = item.revisions
+    ? fill(item.revisions === 1 ? t.roundOne : t.roundMany, { count: item.revisions })
+    : item.allowance;
+  return (
+    <span className="flex flex-col gap-0.5">
+      <span className="text-caption text-muted">{label}</span>
+      <span className="text-small font-semibold text-foreground">{value}</span>
+    </span>
+  );
 }
 
-function Price({ item }: { item: PricingPackage }) {
-  if (item.price === null) {
-    return (
-      <span className="flex flex-col items-end text-right">
-        <span className="text-caption text-muted">price</span>
-        <span className="font-display text-lead font-semibold whitespace-nowrap">Quoted per project</span>
-      </span>
-    );
+function Amount({ item, currency, t }: { item: PricingPackage; currency: Currency; t: PricingText }) {
+  const price = formatPrice(item, currency);
+  if (price === null) {
+    return <span className="text-small font-semibold whitespace-nowrap text-foreground">{t.quoted}</span>;
   }
+  const suffix = unitSuffix(item.unit, t);
   return (
-    <span className="flex flex-col items-end text-right">
-      <span className="text-caption text-muted">from</span>
-      <span className="font-display text-h3 leading-none font-bold whitespace-nowrap tabular-nums">
-        {formatRupiah(item.price)}
-      </span>
-      <span className="mt-1 text-caption text-muted">{unitLabel[item.unit]}</span>
+    <span className="inline-flex items-baseline gap-1.5 whitespace-nowrap">
+      <span className="font-display text-h3 leading-none font-bold tabular-nums">{price}</span>
+      {suffix && <span className="text-small text-muted">{suffix}</span>}
     </span>
+  );
+}
+
+/* Indonesian shows Rupiah only. English carries both; CurrencyScope picks the visible one. */
+function Price({ item, locale, t }: { item: PricingPackage; locale: Locale; t: PricingText }) {
+  if (locale === "id") return <Amount item={item} currency="idr" t={t} />;
+  return (
+    <>
+      <span data-price="usd">
+        <Amount item={item} currency="usd" t={t} />
+      </span>
+      <span data-price="idr">
+        <Amount item={item} currency="idr" t={t} />
+      </span>
+    </>
   );
 }
 
@@ -54,51 +62,53 @@ function Price({ item }: { item: PricingPackage }) {
   line up in one column and can be compared at a glance. The whole row links to
   the inquiry form with the service preselected.
 */
-function RateRow({ item }: { item: PricingPackage }) {
-  const href = `/contact?service=${item.serviceId}`;
+type RowProps = { item: PricingPackage; href: string; locale: Locale; t: PricingText };
+
+function RateRow({ item, href, locale, t }: RowProps) {
   return (
-    <li className="group relative grid grid-cols-[1fr_auto] gap-x-6 gap-y-3 border-b border-border py-6 transition-colors hover:bg-surface sm:px-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1.5fr)_9.5rem_11rem_2rem] lg:items-center lg:gap-x-8 lg:py-7">
+    <li className="group relative grid grid-cols-[1fr_auto] gap-x-6 gap-y-3 border-b border-border py-6 transition-colors hover:bg-surface sm:px-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1.5fr)_9rem_12rem_1.25rem] lg:items-center lg:gap-x-8 lg:py-7">
       <div className="flex flex-col gap-1">
         <h4 className="font-display text-h3 leading-tight font-semibold">
           <Link href={href} className="after:absolute after:inset-0 focus-visible:outline-none">
             {item.name}
-            <span className="sr-only">, get a quote</span>
+            <span className="sr-only">{t.getQuoteSr}</span>
           </Link>
         </h4>
         <p className="text-small text-muted">{item.description}</p>
       </div>
 
-      <div className="row-start-1 col-start-2 lg:hidden">
-        <Price item={item} />
+      <div className="row-start-1 col-start-2 pt-1 lg:hidden">
+        <Price item={item} locale={locale} t={t} />
       </div>
 
-      <ul className="col-span-2 flex flex-wrap gap-x-4 gap-y-1.5 text-small lg:col-span-1" aria-label={`${item.name} includes`}>
+      <ul
+        className="col-span-2 flex flex-col gap-1.5 text-small lg:col-span-1"
+        aria-label={fill(t.includes, { name: item.name })}
+      >
         {item.includes.map((line) => (
-          <li key={line} className="inline-flex items-center gap-2">
-            <span aria-hidden="true" className="size-1.5 shrink-0 rotate-45 bg-foreground/60" />
-            {line}
+          <li key={line} className="flex items-start gap-2.5">
+            <Check aria-hidden="true" strokeWidth={2.25} className="mt-[0.2em] size-3.5 shrink-0 text-foreground/60" />
+            <span>{line}</span>
           </li>
         ))}
       </ul>
 
-      <p className="col-span-2 flex items-center justify-between gap-4 font-mono text-caption text-muted lg:col-span-1">
-        <Terms item={item} />
+      <div className="col-span-2 flex items-end justify-between gap-4 lg:col-span-1 lg:items-center">
+        <Terms item={item} t={t} />
         <span className="inline-flex items-center gap-1 font-sans text-small font-medium text-foreground lg:hidden">
-          Get a quote
+          {t.getQuote}
           <ArrowUpRight aria-hidden="true" className="size-4" />
         </span>
-      </p>
-
-      <div className="hidden lg:block">
-        <Price item={item} />
       </div>
 
-      <span
+      <div className="hidden justify-end lg:flex">
+        <Price item={item} locale={locale} t={t} />
+      </div>
+
+      <ArrowUpRight
         aria-hidden="true"
-        className="hidden size-8 items-center justify-center rounded-sm border border-border-strong text-foreground transition-colors group-hover:border-primary group-hover:bg-primary group-hover:text-primary-foreground group-has-[:focus-visible]:border-primary lg:inline-flex"
-      >
-        <ArrowUpRight className="size-4" />
-      </span>
+        className="hidden size-5 text-muted transition-[color,translate] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-foreground lg:block"
+      />
       {/* The stretched link above carries focus; this ring makes the focused row visible. */}
       <span
         aria-hidden="true"
@@ -108,57 +118,53 @@ function RateRow({ item }: { item: PricingPackage }) {
   );
 }
 
-export function Pricing({ index = "06" }: { index?: string }) {
+export async function Pricing({ index = "05" }: { index?: string }) {
+  const { locale, t: dict, href } = await getI18n();
+  const t = dict.pricing;
+  const pricingGroups = getPricingGroups(locale);
+
   return (
     <section id="pricing" aria-labelledby="pricing-title" className="py-section">
       <Container className="flex flex-col gap-12">
-        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <SectionHeading
             id="pricing-title"
             index={index}
-            eyebrow="Pricing"
-            title="Starting prices"
-            description="What each type of project usually starts at, with a fixed number of revision rounds. Pick a row to request a quotation for it."
+            eyebrow={t.eyebrow}
+            title={t.title}
+            description={t.description}
           />
-          <p className="shrink-0 font-mono text-caption text-muted">Prices in IDR · fixed quote before work starts</p>
+          {locale === "en" && (
+            <CurrencyToggle label={t.currencyLabel} usdLabel={t.currencyUsd} idrLabel={t.currencyIdr} />
+          )}
         </div>
 
-        <div className="flex flex-col gap-12">
+        <CurrencyScope className="flex flex-col gap-12">
           {pricingGroups.map((group, groupIndex) => (
-            <Reveal key={group.label} delay={groupIndex * 60}>
-              <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b-2 border-foreground pb-3">
-                <h3 className="flex items-baseline gap-3 font-display text-h3 font-semibold">
-                  <span className="font-mono text-caption font-normal text-muted tabular-nums">
-                    {String(groupIndex + 1).padStart(2, "0")}
-                  </span>
-                  {group.label}
-                </h3>
-                <p className="text-small text-muted">{group.note}</p>
-              </div>
+            <Reveal key={group.id} delay={groupIndex * 60}>
+              <h3 className="border-b-2 border-foreground pb-3 font-display text-h3 font-semibold">{group.label}</h3>
               <ul>
                 {group.packages.map((item) => (
-                  <RateRow key={item.name} item={item} />
+                  <RateRow
+                    key={item.id}
+                    item={item}
+                    href={href(`/contact?service=${item.serviceId}`)}
+                    locale={locale}
+                    t={t}
+                  />
                 ))}
               </ul>
             </Reveal>
           ))}
-        </div>
+        </CurrencyScope>
 
-        <div className="grid gap-8 rounded-lg bg-surface p-6 sm:p-8 lg:grid-cols-[1.4fr_1fr] lg:items-center lg:gap-12">
-          <ul className="flex flex-col gap-2.5 text-small text-muted">
-            {pricingNotes.map((note) => (
-              <li key={note} className="flex gap-3">
-                <span aria-hidden="true" className="mt-[0.55em] size-1.5 shrink-0 rotate-45 bg-accent" />
-                <span>{note}</span>
-              </li>
-            ))}
-          </ul>
-          <div className="flex flex-col items-start gap-3 lg:items-end lg:text-right">
-            <p className="font-display text-lead font-semibold">Not on the list?</p>
-            <Button href="/contact" variant="outline">
-              Describe your project
-            </Button>
-          </div>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-8">
+          <p className="max-w-2xl text-small text-muted">
+            {t.footnote}
+          </p>
+          <TextLink href={href("/contact")} className="shrink-0">
+            {t.notOnList}
+          </TextLink>
         </div>
       </Container>
     </section>
