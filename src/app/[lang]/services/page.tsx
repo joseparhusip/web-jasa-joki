@@ -1,35 +1,41 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { services } from "@/data/services";
+import { getServices } from "@/data/services";
+import { getI18n } from "@/i18n/server";
+import { pageMetadata } from "@/i18n/metadata";
 import { Container, SectionHeading } from "@/components/ui";
 import { ServiceDetail } from "@/components/services/ServiceDetail";
 import { CtaBanner } from "@/components/sections/CtaBanner";
 import { Pricing } from "@/components/sections/Pricing";
 
-export const metadata: Metadata = {
-  title: "Services",
-  description:
-    "Website, mobile app, UI/UX, dashboard, data analytics and maintenance services, with the features, benefits and technologies for each.",
-  alternates: { canonical: "/services" },
-  openGraph: { title: "Services", url: "/services" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { locale, t } = await getI18n();
+  return pageMetadata(locale, "/services", {
+    title: t.servicesPage.metaTitle,
+    description: t.servicesPage.metaDescription,
+  });
+}
 
-export default function ServicesPage() {
+export default async function ServicesPage() {
+  const { locale, t: dict, href } = await getI18n();
+  const t = dict.servicesPage;
+  const services = getServices(locale);
+
   return (
     <>
       <Container className="pt-12 pb-section-sm sm:pt-16 lg:pt-20">
         <SectionHeading
           as="h1"
           size="page"
-          eyebrow="Services"
-          title="Six services, scoped together"
-          description="Each service can be booked on its own, but most projects mix them: a dashboard needs design, a mobile app needs a backend, and a live site needs maintenance."
+          eyebrow={t.eyebrow}
+          title={t.title}
+          description={t.description}
         />
       </Container>
 
       <Container className="grid gap-12 pb-section lg:grid-cols-[14rem_1fr] lg:gap-16">
-        <nav aria-label="Services on this page" className="min-w-0 lg:sticky lg:top-[calc(var(--header-height)+2rem)] lg:self-start">
-          <p className="mb-3 font-mono text-caption text-muted">On this page</p>
+        <nav aria-label={t.navLabel} className="min-w-0 lg:sticky lg:top-[calc(var(--header-height)+2rem)] lg:self-start">
+          <p className="mb-3 font-mono text-caption text-muted">{t.onThisPage}</p>
           <ol className="flex gap-2 overflow-x-auto pb-2 lg:flex-col lg:gap-0 lg:overflow-visible lg:pb-0">
             {services.map((service, index) => (
               <li key={service.id} className="shrink-0">
@@ -47,18 +53,20 @@ export default function ServicesPage() {
 
         <div className="flex min-w-0 flex-col gap-section-sm">
           {services.map((service, index) => (
-            <ServiceDetail key={service.id} service={service} index={index} />
+            <ServiceDetail
+              key={service.id}
+              service={service}
+              index={index}
+              quoteHref={href(`/contact?service=${service.id}`)}
+              t={t}
+            />
           ))}
         </div>
       </Container>
 
       <Pricing index="" />
 
-      <CtaBanner
-        title="Not sure which service you need?"
-        description="Describe the problem instead. We'll suggest the mix of design, development and data work that fits it."
-        ctaLabel="Describe your project"
-      />
+      <CtaBanner title={t.ctaTitle} description={t.ctaDescription} ctaLabel={t.ctaLabel} />
     </>
   );
 }
