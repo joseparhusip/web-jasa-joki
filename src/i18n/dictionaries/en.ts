@@ -41,6 +41,9 @@ export const en = {
     pagesLabel: "Footer pages",
     servicesLabel: "Footer services",
     rights: "All rights reserved.",
+    contact: "Get in touch",
+    contactNote: "Send a brief and we reply by email.",
+    backToTop: "Back to top",
     contactNotConfigured: "[Contact links not configured]",
   },
   hero: {

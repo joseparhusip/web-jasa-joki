@@ -43,6 +43,9 @@ export const id: Dictionary = {
     pagesLabel: "Halaman di footer",
     servicesLabel: "Layanan di footer",
     rights: "Hak cipta dilindungi.",
+    contact: "Hubungi kami",
+    contactNote: "Kirim kebutuhan Anda, kami balas lewat email.",
+    backToTop: "Kembali ke atas",
     contactNotConfigured: "[Link kontak belum diatur]",
   },
   hero: {
