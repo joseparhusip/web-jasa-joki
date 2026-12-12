@@ -8,6 +8,7 @@ import { dictionaries } from "@/i18n/dictionaries";
 import { localizedAlternates, shareImage } from "@/i18n/metadata";
 import { Navbar, NavbarWithPath } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
+import { BackToTop } from "@/components/layout/BackToTop";
 import { IntroLoader } from "@/components/layout/IntroLoader";
 import { introBootScript } from "@/lib/intro";
 import "../globals.css";
@@ -102,6 +103,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
           {children}
         </main>
         <Footer />
+        <BackToTop label={t.footer.backToTop} />
       </body>
     </html>
   );
