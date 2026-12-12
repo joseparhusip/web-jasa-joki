@@ -13,13 +13,24 @@ type ModalProps = {
   children?: ReactNode;
   footer?: ReactNode;
   className?: string;
+  /** Accessible name of the close button. */
+  closeLabel?: string;
 };
 
 /*
   Built on native <dialog>: showModal() gives focus trapping, Escape to close
   and focus return to the trigger without extra code.
 */
-export function Modal({ open, onClose, title, description, children, footer, className }: ModalProps) {
+export function Modal({
+  open,
+  onClose,
+  title,
+  description,
+  children,
+  footer,
+  className,
+  closeLabel = "Close dialog",
+}: ModalProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const descriptionId = useId();
@@ -66,7 +77,7 @@ export function Modal({ open, onClose, title, description, children, footer, cla
               </p>
             )}
           </div>
-          <IconButton label="Close dialog" icon={<X className="size-5" />} onClick={onClose} className="-mt-1 -mr-2" />
+          <IconButton label={closeLabel} icon={<X className="size-5" />} onClick={onClose} className="-mt-1 -mr-2" />
         </div>
         {children}
         {footer && <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">{footer}</div>}

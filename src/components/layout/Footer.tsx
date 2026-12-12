@@ -1,6 +1,8 @@
 import Link from "next/link";
-import { isEmailConfigured, mainNav, siteConfig } from "@/config/site";
-import { services } from "@/data/services";
+import { isEmailConfigured, siteConfig } from "@/config/site";
+import { getServices } from "@/data/services";
+import { fill } from "@/i18n/config";
+import { getI18n } from "@/i18n/server";
 import { buildMailtoUrl } from "@/lib/utils";
 import { Container, Divider, SocialLinks } from "@/components/ui";
 import { Wordmark } from "./Wordmark";
@@ -14,7 +16,17 @@ async function CopyrightYear() {
   return <>{new Date().getFullYear()}</>;
 }
 
-export function Footer() {
+const pageKeys = [
+  { key: "home", href: "/" },
+  { key: "services", href: "/services" },
+  { key: "projects", href: "/projects" },
+  { key: "about", href: "/about" },
+  { key: "contact", href: "/contact" },
+] as const;
+
+export async function Footer() {
+  const { locale, t, href } = await getI18n();
+  const services = getServices(locale);
   // Email sits first, as an icon in the same row as the social profiles.
   const contactLinks = [
     ...(isEmailConfigured ? [{ label: "Email", href: buildMailtoUrl(siteConfig.contact.email) }] : []),
@@ -26,30 +38,30 @@ export function Footer() {
       <Container className="flex flex-col gap-14 py-section-sm">
         <div className="grid gap-12 lg:grid-cols-[1.4fr_1fr_1fr]">
           <div className="flex max-w-sm flex-col gap-5">
-            <Wordmark />
+            <Wordmark href={href("/")} label={fill(t.nav.homeLabel, { name: siteConfig.name })} />
             <p className="font-display text-h3 font-semibold text-primary-foreground">{siteConfig.tagline}</p>
-            <p className="text-body text-primary-muted">{siteConfig.description}</p>
+            <p className="text-body text-primary-muted">{t.site.description}</p>
           </div>
 
-          <nav aria-label="Footer pages" className="flex flex-col gap-3">
-            <h2 className="font-mono text-caption text-primary-muted">Pages</h2>
+          <nav aria-label={t.footer.pagesLabel} className="flex flex-col gap-3">
+            <h2 className="font-mono text-caption text-primary-muted">{t.footer.pages}</h2>
             <ul className="grid grid-cols-2 gap-x-6 lg:grid-cols-1">
-              {mainNav.map((item) => (
+              {pageKeys.map((item) => (
                 <li key={item.href}>
-                  <Link href={item.href} className={linkClass}>
-                    {item.label}
+                  <Link href={href(item.href)} className={linkClass}>
+                    {t.nav[item.key]}
                   </Link>
                 </li>
               ))}
             </ul>
           </nav>
 
-          <nav aria-label="Footer services" className="flex flex-col gap-3">
-            <h2 className="font-mono text-caption text-primary-muted">Services</h2>
+          <nav aria-label={t.footer.servicesLabel} className="flex flex-col gap-3">
+            <h2 className="font-mono text-caption text-primary-muted">{t.footer.services}</h2>
             <ul>
               {services.map((service) => (
                 <li key={service.id}>
-                  <Link href={`/services#${service.id}`} className={linkClass}>
+                  <Link href={href(`/services#${service.id}`)} className={linkClass}>
                     {service.shortTitle}
                   </Link>
                 </li>
@@ -66,12 +78,12 @@ export function Footer() {
         */}
         <div className="flex flex-col gap-6 text-small text-primary-muted md:flex-row-reverse md:items-center md:justify-between">
           {contactLinks.length > 0 ? (
-            <SocialLinks links={contactLinks} />
+            <SocialLinks links={contactLinks} labels={{ email: t.common.emailPrefix, newTab: t.common.opensInNewTab }} />
           ) : (
-            <span className="font-mono text-caption">[Contact links not configured]</span>
+            <span className="font-mono text-caption">{t.footer.contactNotConfigured}</span>
           )}
           <p className="border-t border-white/10 pt-6 md:border-t-0 md:pt-0">
-            &copy; <CopyrightYear /> {siteConfig.name}. All rights reserved.
+            &copy; <CopyrightYear /> {siteConfig.name}. {t.footer.rights}
           </p>
         </div>
       </Container>

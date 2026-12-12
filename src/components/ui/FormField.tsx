@@ -2,14 +2,14 @@ import { AlertCircle } from "lucide-react";
 import type { LabelHTMLAttributes, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-type FormLabelProps = LabelHTMLAttributes<HTMLLabelElement> & { required?: boolean };
+type FormLabelProps = LabelHTMLAttributes<HTMLLabelElement> & { required?: boolean; optionalLabel?: string };
 
-export function FormLabel({ required, className, children, ...rest }: FormLabelProps) {
+export function FormLabel({ required, optionalLabel = "(optional)", className, children, ...rest }: FormLabelProps) {
   return (
     <label className={cn("text-small font-medium text-foreground", className)} {...rest}>
       {children}
       {/* Forms state "all fields required unless marked", so only optional fields get a marker. */}
-      {!required && <span className="ml-1 font-normal text-muted">(optional)</span>}
+      {!required && <span className="ml-1 font-normal text-muted">{optionalLabel}</span>}
     </label>
   );
 }
@@ -41,13 +41,14 @@ type FormFieldProps = {
   error?: string;
   className?: string;
   children: ReactNode;
+  optionalLabel?: string;
 };
 
 /** Label, control, hint and error in one consistent stack. Pass `describedBy(id)` ids to the control. */
-export function FormField({ id, label, required, hint, error, className, children }: FormFieldProps) {
+export function FormField({ id, label, required, hint, error, className, children, optionalLabel }: FormFieldProps) {
   return (
     <div className={cn("flex flex-col gap-2", className)}>
-      <FormLabel htmlFor={id} required={required}>
+      <FormLabel htmlFor={id} required={required} optionalLabel={optionalLabel}>
         {label}
       </FormLabel>
       {children}

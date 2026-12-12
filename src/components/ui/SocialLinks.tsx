@@ -31,10 +31,15 @@ const glyphs: Record<string, ReactNode> = {
   ),
 };
 
-type SocialLinksProps = { links: readonly SocialLink[]; className?: string };
+type SocialLinksProps = {
+  links: readonly SocialLink[];
+  className?: string;
+  /** Localized words for screen readers. */
+  labels?: { email: string; newTab: string };
+};
 
 /* Icon-only links: each has an accessible name and a tooltip, and a 44px target. */
-export function SocialLinks({ links, className }: SocialLinksProps) {
+export function SocialLinks({ links, className, labels = { email: "Email", newTab: "(opens in a new tab)" } }: SocialLinksProps) {
   return (
     <ul className={cn("flex flex-wrap gap-2", className)}>
       {links.map((link) => {
@@ -49,8 +54,8 @@ export function SocialLinks({ links, className }: SocialLinksProps) {
                 : { target: "_blank", rel: "noopener noreferrer" })}
               aria-label={
                 isMail
-                  ? `Email ${link.href.slice(7).split("?")[0]}`
-                  : `${link.label} (opens in a new tab)`
+                  ? `${labels.email} ${link.href.slice(7).split("?")[0]}`
+                  : `${link.label} ${labels.newTab}`
               }
               title={isMail ? link.href.slice(7).split("?")[0] : link.label}
               className={cn(

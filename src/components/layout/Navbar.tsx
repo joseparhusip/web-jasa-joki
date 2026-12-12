@@ -3,31 +3,48 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { mainNav } from "@/config/site";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { siteConfig } from "@/config/site";
+import { fill, localePath, stripLocale, type Locale } from "@/i18n/config";
+import type { Dictionary } from "@/i18n/dictionaries";
 import { cn } from "@/lib/utils";
 import { Button, Container } from "@/components/ui";
+import { LanguageSwitcher } from "./LanguageSwitcher";
 import { Wordmark } from "./Wordmark";
 
-function isActive(pathname: string | null, href: string) {
-  if (!pathname) return false;
-  return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
+type NavProps = { locale: Locale; t: Dictionary["nav"] };
+
+/* Paths without the locale prefix; links get the prefix through localePath(). */
+const navItems = [
+  { key: "home", href: "/" },
+  { key: "services", href: "/services" },
+  { key: "projects", href: "/projects" },
+  { key: "about", href: "/about" },
+  { key: "contact", href: "/contact" },
+] as const;
+
+function isActive(basePath: string | null, href: string) {
+  if (!basePath) return false;
+  return href === "/" ? basePath === "/" : basePath === href || basePath.startsWith(`${href}/`);
 }
 
-export function NavbarWithPath() {
-  return <Navbar pathname={usePathname()} />;
+export function NavbarWithPath(props: NavProps) {
+  return <Navbar pathname={usePathname()} {...props} />;
 }
 
-export function Navbar({ pathname }: { pathname: string | null }) {
+export function Navbar({ pathname, locale, t }: { pathname: string | null } & NavProps) {
+  // The prerendered HTML sees "/en/contact", the browser "/contact"; both become "/contact".
+  const basePath = pathname === null ? null : stripLocale(pathname);
+  const contactHref = localePath(locale, "/contact");
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
 
-  const close = useCallback((restoreFocus = false) => {
+  const close = (restoreFocus = false) => {
     setOpen(false);
     if (restoreFocus) toggleRef.current?.focus();
-  }, []);
+  };
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -39,10 +56,12 @@ export function Navbar({ pathname }: { pathname: string | null }) {
   useEffect(() => {
     if (!open) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") close(true);
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      toggleRef.current?.focus();
     };
     const onResize = () => {
-      if (window.matchMedia("(min-width: 64rem)").matches) close();
+      if (window.matchMedia("(min-width: 64rem)").matches) setOpen(false);
     };
     document.addEventListener("keydown", onKey);
     window.addEventListener("resize", onResize);
@@ -53,7 +72,7 @@ export function Navbar({ pathname }: { pathname: string | null }) {
       window.removeEventListener("resize", onResize);
       document.body.style.overflow = "";
     };
-  }, [open, close]);
+  }, [open]);
 
   // The route stays mounted while hidden; never come back to an open menu.
   useLayoutEffect(() => () => setOpen(false), []);
@@ -66,16 +85,20 @@ export function Navbar({ pathname }: { pathname: string | null }) {
       )}
     >
       <Container className="flex h-(--header-height) items-center justify-between gap-6">
-        <Wordmark onNavigate={() => close()} />
+        <Wordmark
+          onNavigate={() => close()}
+          href={localePath(locale, "/")}
+          label={fill(t.homeLabel, { name: siteConfig.name })}
+        />
 
-        <nav aria-label="Main" className="hidden lg:block">
+        <nav aria-label={t.mainLabel} className="hidden lg:block">
           <ul className="flex items-center gap-1">
-            {mainNav.map((item) => {
-              const active = isActive(pathname, item.href);
+            {navItems.map((item) => {
+              const active = isActive(basePath, item.href);
               return (
                 <li key={item.href}>
                   <Link
-                    href={item.href}
+                    href={localePath(locale, item.href)}
                     aria-current={active ? "page" : undefined}
                     className={cn(
                       "relative inline-flex min-h-11 items-center px-3 text-small transition-colors",
@@ -85,7 +108,7 @@ export function Navbar({ pathname }: { pathname: string | null }) {
                         : "text-muted hover:text-foreground after:scale-x-0 hover:after:scale-x-100",
                     )}
                   >
-                    {item.label}
+                    {t[item.key]}
                   </Link>
                 </li>
               );
@@ -94,10 +117,11 @@ export function Navbar({ pathname }: { pathname: string | null }) {
         </nav>
 
         <div className="flex items-center gap-2">
+          <LanguageSwitcher locale={locale} basePath={basePath ?? "/"} t={t} onNavigate={() => close()} />
           {/* Visibility lives on a wrapper; Button's own display class would win over "hidden". */}
           <span className="hidden sm:block">
-            <Button href="/contact" size="sm">
-              Start a Project
+            <Button href={contactHref} size="sm">
+              {t.startProject}
             </Button>
           </span>
           <button
@@ -109,7 +133,7 @@ export function Navbar({ pathname }: { pathname: string | null }) {
             className="inline-flex min-h-11 items-center gap-2 rounded-md border border-border-strong px-3.5 text-small font-medium transition-colors hover:border-foreground hover:bg-surface lg:hidden"
           >
             {open ? <X aria-hidden="true" className="size-4" /> : <Menu aria-hidden="true" className="size-4" />}
-            <span>{open ? "Close" : "Menu"}</span>
+            <span>{open ? t.close : t.menu}</span>
           </button>
         </div>
       </Container>
@@ -121,14 +145,14 @@ export function Navbar({ pathname }: { pathname: string | null }) {
         className="fixed inset-x-0 top-(--header-height) bottom-0 z-40 overflow-y-auto bg-background lg:hidden"
       >
         <Container className="flex min-h-full flex-col gap-10 py-8">
-          <nav aria-label="Mobile">
+          <nav aria-label={t.mobileLabel}>
             <ul className="flex flex-col">
-              {mainNav.map((item, index) => {
-                const active = isActive(pathname, item.href);
+              {navItems.map((item, index) => {
+                const active = isActive(basePath, item.href);
                 return (
                   <li key={item.href} className="border-b border-border">
                     <Link
-                      href={item.href}
+                      href={localePath(locale, item.href)}
                       onNavigate={() => close()}
                       aria-current={active ? "page" : undefined}
                       className={cn(
@@ -136,7 +160,7 @@ export function Navbar({ pathname }: { pathname: string | null }) {
                         active ? "font-semibold text-primary" : "text-foreground hover:text-primary",
                       )}
                     >
-                      <span>{item.label}</span>
+                      <span>{t[item.key]}</span>
                       <span className="font-mono text-caption text-muted tabular-nums">0{index + 1}</span>
                     </Link>
                   </li>
@@ -145,10 +169,10 @@ export function Navbar({ pathname }: { pathname: string | null }) {
             </ul>
           </nav>
           <div className="mt-auto flex flex-col gap-3 pb-[env(safe-area-inset-bottom)]">
-            <Button href="/contact" size="lg" fullWidth onClick={() => close()}>
-              Start a Project
+            <Button href={contactHref} size="lg" fullWidth onClick={() => close()}>
+              {t.startProject}
             </Button>
-            <p className="text-center text-small text-muted">Replies come by email.</p>
+            <p className="text-center text-small text-muted">{t.repliesByEmail}</p>
           </div>
         </Container>
       </div>
